@@ -1,0 +1,1 @@
+import{i as e,k as s,w as i}from"./index-C4xWraWs.js";const t="connect_bookings";function c(n){const o={id:s("book"),...n,createdAt:Date.now()};return i(t,[o,...e(t,[])]),o}function r(){return e(t,[])}function d(n){i(t,r().filter(o=>o.id!==n))}export{d,r as g,c as s};

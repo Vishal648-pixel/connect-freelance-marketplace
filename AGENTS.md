@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Data, sign-in and resume storage use the owner's own Supabase project through `src/integrations/external-supabase/client.ts` (public URL + publishable key in code); never import `@/integrations/supabase/*` in app code; why: the owner chose not to use Lovable Cloud.
+- Schema for the owner's Supabase lives in `external-db/` (setup.sql + migrations) and is run by the owner in their SQL editor; keep it out of `supabase/migrations/`; why: that folder is applied to the managed backend, not the owner's project.
+- Home (/), /login, /register, /reset-password, /jobs, /freelancers, /post-job, /responses, /applications, /active-projects, /my-jobs are native routes; other CONNECT pages open through /explore?p=<path>, which iframes the prebuilt public/connect.html; why: the original upload only had build output for those pages.
+- Jobs and applications are signed-in-only; apply_job requires a private resume, accept_request/reject_request authorize the owning client; account choices live in public.user_roles and only personalize navigation; why: prevent unauthorized access and conflicting reviews.
+- The Java API in the original archive was not carried over; the web app does not call it.

@@ -10,33 +10,180 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ActiveProjectsRouteImport } from './routes/active-projects'
+import { Route as ApplicationsRouteImport } from './routes/applications'
+import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as FreelancersRouteImport } from './routes/freelancers'
+import { Route as JobsRouteImport } from './routes/jobs'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MyJobsRouteImport } from './routes/my-jobs'
+import { Route as PostJobRouteImport } from './routes/post-job'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ResponsesRouteImport } from './routes/responses'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActiveProjectsRoute = ActiveProjectsRouteImport.update({
+  id: '/active-projects',
+  path: '/active-projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplicationsRoute = ApplicationsRouteImport.update({
+  id: '/applications',
+  path: '/applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancersRoute = FreelancersRouteImport.update({
+  id: '/freelancers',
+  path: '/freelancers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsRoute = JobsRouteImport.update({
+  id: '/jobs',
+  path: '/jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyJobsRoute = MyJobsRouteImport.update({
+  id: '/my-jobs',
+  path: '/my-jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PostJobRoute = PostJobRouteImport.update({
+  id: '/post-job',
+  path: '/post-job',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResponsesRoute = ResponsesRouteImport.update({
+  id: '/responses',
+  path: '/responses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/active-projects': typeof ActiveProjectsRoute
+  '/applications': typeof ApplicationsRoute
+  '/explore': typeof ExploreRoute
+  '/freelancers': typeof FreelancersRoute
+  '/jobs': typeof JobsRoute
+  '/login': typeof LoginRoute
+  '/my-jobs': typeof MyJobsRoute
+  '/post-job': typeof PostJobRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/responses': typeof ResponsesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/active-projects': typeof ActiveProjectsRoute
+  '/applications': typeof ApplicationsRoute
+  '/explore': typeof ExploreRoute
+  '/freelancers': typeof FreelancersRoute
+  '/jobs': typeof JobsRoute
+  '/login': typeof LoginRoute
+  '/my-jobs': typeof MyJobsRoute
+  '/post-job': typeof PostJobRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/responses': typeof ResponsesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/active-projects': typeof ActiveProjectsRoute
+  '/applications': typeof ApplicationsRoute
+  '/explore': typeof ExploreRoute
+  '/freelancers': typeof FreelancersRoute
+  '/jobs': typeof JobsRoute
+  '/login': typeof LoginRoute
+  '/my-jobs': typeof MyJobsRoute
+  '/post-job': typeof PostJobRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/responses': typeof ResponsesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/active-projects'
+    | '/applications'
+    | '/explore'
+    | '/freelancers'
+    | '/jobs'
+    | '/login'
+    | '/my-jobs'
+    | '/post-job'
+    | '/register'
+    | '/reset-password'
+    | '/responses'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/active-projects'
+    | '/applications'
+    | '/explore'
+    | '/freelancers'
+    | '/jobs'
+    | '/login'
+    | '/my-jobs'
+    | '/post-job'
+    | '/register'
+    | '/reset-password'
+    | '/responses'
+  id:
+    | '__root__'
+    | '/'
+    | '/active-projects'
+    | '/applications'
+    | '/explore'
+    | '/freelancers'
+    | '/jobs'
+    | '/login'
+    | '/my-jobs'
+    | '/post-job'
+    | '/register'
+    | '/reset-password'
+    | '/responses'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ActiveProjectsRoute: typeof ActiveProjectsRoute
+  ApplicationsRoute: typeof ApplicationsRoute
+  ExploreRoute: typeof ExploreRoute
+  FreelancersRoute: typeof FreelancersRoute
+  JobsRoute: typeof JobsRoute
+  LoginRoute: typeof LoginRoute
+  MyJobsRoute: typeof MyJobsRoute
+  PostJobRoute: typeof PostJobRoute
+  RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  ResponsesRoute: typeof ResponsesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +195,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/active-projects': {
+      id: '/active-projects'
+      path: '/active-projects'
+      fullPath: '/active-projects'
+      preLoaderRoute: typeof ActiveProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/applications': {
+      id: '/applications'
+      path: '/applications'
+      fullPath: '/applications'
+      preLoaderRoute: typeof ApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/freelancers': {
+      id: '/freelancers'
+      path: '/freelancers'
+      fullPath: '/freelancers'
+      preLoaderRoute: typeof FreelancersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs': {
+      id: '/jobs'
+      path: '/jobs'
+      fullPath: '/jobs'
+      preLoaderRoute: typeof JobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-jobs': {
+      id: '/my-jobs'
+      path: '/my-jobs'
+      fullPath: '/my-jobs'
+      preLoaderRoute: typeof MyJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/post-job': {
+      id: '/post-job'
+      path: '/post-job'
+      fullPath: '/post-job'
+      preLoaderRoute: typeof PostJobRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/responses': {
+      id: '/responses'
+      path: '/responses'
+      fullPath: '/responses'
+      preLoaderRoute: typeof ResponsesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ActiveProjectsRoute: ActiveProjectsRoute,
+  ApplicationsRoute: ApplicationsRoute,
+  ExploreRoute: ExploreRoute,
+  FreelancersRoute: FreelancersRoute,
+  JobsRoute: JobsRoute,
+  LoginRoute: LoginRoute,
+  MyJobsRoute: MyJobsRoute,
+  PostJobRoute: PostJobRoute,
+  RegisterRoute: RegisterRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  ResponsesRoute: ResponsesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,23 +1,285 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Briefcase, ClipboardCheck, Code, Database, DollarSign, Megaphone, Mic, Palette, PenTool, Search, ShieldCheck, Smartphone, Star, Users, Wallet } from "lucide-react";
+import { useState } from "react";
+import { SiteHeader } from "@/components/site-header";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "CONNECT — Find Talent. Get Work Done." },
+      { name: "description", content: "A freelance marketplace connecting businesses with trusted freelancers." },
+      { property: "og:title", content: "CONNECT — Find Talent. Get Work Done." },
+      { property: "og:description", content: "A freelance marketplace connecting businesses with trusted freelancers." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const skills = ["web design", "ui/ux design", "databases", "business cards"];
+const avatars = ["mateo", "amara", "kenji", "lena", "sofia", "priya"];
+
 function Index() {
+  const navigate = useNavigate();
+  const [q, setQ] = useState("");
+  const go = () => navigate({ to: "/freelancers" });
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="relative min-h-screen overflow-hidden bg-hero text-foreground">
+      <SiteHeader />
+      <main className="relative mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
+        <h1 aria-label="Freelance" className="pointer-events-none select-none text-center font-display text-[12.8vw] font-black leading-[0.85] tracking-tight text-background xl:text-[11.4rem]">
+          FREELANCE
+        </h1>
+
+        <img
+          src="/images/hero-main.webp"
+          alt="Freelancer working on a laptop in a bean bag chair"
+          fetchPriority="high"
+          width={1111}
+          height={813}
+          className="pointer-events-none absolute right-[4%] top-[17%] hidden w-[50%] max-w-[760px] lg:block"
+        />
+
+        <div className="relative z-10 mt-6 max-w-[560px]">
+          <h2 className="font-display text-5xl font-extrabold leading-[1.1] md:text-6xl">
+            Find Talent.<br />Get Work Done.
+          </h2>
+          <form onSubmit={(e) => { e.preventDefault(); go(); }} className="mt-8 flex items-center gap-2 rounded-full bg-background p-2 pl-6 shadow-lg">
+            <Search className="size-6 shrink-0" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for any services..." aria-label="Search for any services" className="min-w-0 flex-1 bg-transparent py-3 text-lg outline-hidden placeholder:text-muted-foreground" />
+            <button type="button" aria-label="Voice search" className="grid size-12 shrink-0 place-items-center rounded-full bg-muted"><Mic className="size-5" /></button>
+            <button type="submit" aria-label="Search" className="grid size-14 shrink-0 place-items-center rounded-full bg-foreground text-background"><ArrowRight className="size-6" /></button>
+          </form>
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <span className="mr-1 font-semibold">Popular skills:</span>
+            {skills.map((s) => (
+              <button key={s} onClick={go} className="rounded-full bg-background/60 px-4 py-2 text-sm hover:bg-background">{s}</button>
+            ))}
+          </div>
+          <p className="mt-8 text-xl leading-relaxed text-foreground/80">
+            A freelance service web portal connects businesses with freelancers, facilitating project collaboration and hiring.
+          </p>
+          <div className="mt-8 rounded-3xl bg-glass p-7 shadow-xl backdrop-blur">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-2xl font-bold">Trusted Freelancers</h3>
+              <span className="text-2xl tracking-widest text-star" aria-label="5 stars">★★★★★</span>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-6">
+              <div className="flex">
+                {avatars.map((a, i) => (
+                  <img key={a} src={`/images/avatars/${a}.jpg`} alt="" className="size-16 rounded-full border-2 border-background object-cover" style={{ marginLeft: i ? -14 : 0 }} />
+                ))}
+              </div>
+              <div>
+                <div className="font-display text-4xl font-extrabold">200+</div>
+                <div className="text-foreground/70">Satisfied Customers</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="absolute left-[50%] top-[36%] z-10 hidden size-44 place-items-center rounded-full bg-background/90 shadow-xl lg:grid">
+          <svg viewBox="0 0 200 200" className="absolute inset-0 animate-[spin_18s_linear_infinite] motion-reduce:animate-none" aria-hidden>
+            <defs><path id="circ" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" /></defs>
+            <text className="fill-foreground/70 font-display text-[17px] font-bold tracking-[4px]"><textPath href="#circ">DISCOVER · CONNECT · GROW · YOUR JOURNEY ·</textPath></text>
+          </svg>
+          <span className="grid size-20 grid-cols-3 place-content-center gap-1 rounded-full bg-foreground/80 p-4" aria-hidden>
+            {Array.from({ length: 9 }).map((_, i) => <span key={i} className="size-2.5 rounded-full bg-background" />)}
+          </span>
+        </div>
+
+        <div className="absolute bottom-16 right-10 z-10 hidden w-[400px] rounded-3xl bg-glass p-7 shadow-xl backdrop-blur lg:block">
+          <div className="flex items-center gap-4 border-b border-foreground/10 pb-5">
+            <img src="/images/avatars/david.jpg" alt="David" className="size-16 rounded-full object-cover" />
+            <div><div className="text-xl font-medium">@david</div><div className="text-lg text-foreground/70">UI/UX Designer</div></div>
+          </div>
+          <div className="mt-5 flex items-center gap-4 text-lg"><span className="grid size-11 place-items-center rounded-full bg-foreground/70 text-background"><ClipboardCheck className="size-5" /></span><b>80+</b> projects completed</div>
+          <div className="mt-4 flex items-center gap-4 text-lg"><span className="grid size-11 place-items-center rounded-full bg-foreground/70 text-background"><DollarSign className="size-5" /></span><b>$30</b> per hour</div>
+        </div>
+      </main>
+      <HomeSections />
     </div>
+  );
+}
+
+const categories = [
+  { icon: Palette, name: "Design & Creative", n: "1,200+ freelancers" },
+  { icon: Code, name: "Web Development", n: "950+ freelancers" },
+  { icon: Smartphone, name: "Mobile Apps", n: "480+ freelancers" },
+  { icon: Database, name: "Data & Databases", n: "390+ freelancers" },
+  { icon: Megaphone, name: "Marketing", n: "620+ freelancers" },
+  { icon: PenTool, name: "Writing & Content", n: "740+ freelancers" },
+];
+const steps = [
+  { icon: Briefcase, t: "Post your project", d: "Describe what you need, your budget and timeline in a few minutes." },
+  { icon: Users, t: "Pick the right freelancer", d: "Compare profiles, ratings and portfolios, then chat before you hire." },
+  { icon: Wallet, t: "Pay when it's done", d: "Funds are released only after you approve the delivered work." },
+];
+const pros = [
+  { a: "mateo", n: "Mateo Ruiz", r: "Full-stack Developer", rate: 45 },
+  { a: "amara", n: "Amara Okafor", r: "Brand Designer", rate: 38 },
+  { a: "kenji", n: "Kenji Sato", r: "Mobile Engineer", rate: 50 },
+  { a: "priya", n: "Priya Nair", r: "Data Analyst", rate: 40 },
+  { a: "david", n: "David Chen", r: "UI/UX Designer", rate: 30 },
+  { a: "lena", n: "Lena Müller", r: "Copywriter", rate: 35 },
+  { a: "omar", n: "Omar Haddad", r: "DevOps Engineer", rate: 55 },
+  { a: "sofia", n: "Sofia Rossi", r: "Marketing Strategist", rate: 42 },
+];
+const works = [
+  { img: "job-landing", t: "Landing page redesign", c: "Web Design", b: "$800 – $1,200" },
+  { img: "job-mobile-ux", t: "Mobile app UX audit", c: "UI/UX", b: "$500 – $900" },
+  { img: "job-dashboard", t: "Analytics dashboard build", c: "Web Development", b: "$2,000 – $3,500" },
+  { img: "job-store", t: "Online store setup", c: "E-commerce", b: "$1,000 – $1,800" },
+  { img: "job-api-payments", t: "Payments API integration", c: "Backend", b: "$1,500 – $2,500" },
+  { img: "job-db-audit", t: "Database performance audit", c: "Databases", b: "$600 – $1,000" },
+  { img: "job-data-migration", t: "Data migration to cloud", c: "Data", b: "$1,200 – $2,000" },
+  { img: "job-cards", t: "Business card design", c: "Print Design", b: "$100 – $250" },
+];
+const reviews = [
+  { a: "lena", n: "Lena M.", q: "We found a designer in two days and launched our new site within a month. Smooth from start to finish." },
+  { a: "omar", n: "Omar K.", q: "Clear prices, honest reviews and safe payments. CONNECT is now our go-to for every side project." },
+  { a: "sofia", n: "Sofia R.", q: "As a freelancer I get steady, well-briefed work. The project tracking keeps clients and me in sync." },
+];
+
+function HomeSections() {
+  return (
+    <>
+      <section className="bg-background py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="grid gap-6 text-center sm:grid-cols-4">
+            {[["10k+", "Registered freelancers"], ["25k+", "Projects completed"], ["4.9★", "Average rating"], ["120+", "Countries served"]].map(([v, l]) => (
+              <div key={l}><div className="font-display text-4xl font-extrabold">{v}</div><div className="mt-1 text-muted-foreground">{l}</div></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="font-display text-4xl font-extrabold">Browse by category</h2>
+          <p className="mt-2 text-foreground/70">Whatever you need, there's an expert ready to help.</p>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {categories.map(({ icon: I, name, n }) => (
+              <Link key={name} to="/freelancers" className="flex items-center gap-4 rounded-2xl bg-glass p-6 shadow-md backdrop-blur transition hover:-translate-y-1">
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground text-background"><I className="size-5" /></span>
+                <div><div className="font-display text-lg font-bold">{name}</div><div className="text-sm text-foreground/70">{n}</div></div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-background py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="text-center font-display text-4xl font-extrabold">How CONNECT works</h2>
+          <div className="mt-12 grid gap-8 md:grid-cols-3">
+            {steps.map(({ icon: I, t, d }, i) => (
+              <div key={t} className="rounded-2xl border p-8">
+                <div className="flex items-center gap-3"><span className="grid size-12 place-items-center rounded-full bg-hero"><I className="size-5" /></span><span className="font-display text-5xl font-black text-foreground/15">0{i + 1}</span></div>
+                <h3 className="mt-5 font-display text-xl font-bold">{t}</h3>
+                <p className="mt-2 text-muted-foreground">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className="font-display text-4xl font-extrabold">Top freelancers</h2>
+            <Link to="/freelancers" className="font-semibold hover:underline">See all →</Link>
+          </div>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {pros.map((p) => (
+              <Link key={p.n} to="/freelancers" className="rounded-2xl bg-glass p-6 text-center shadow-md backdrop-blur transition hover:-translate-y-1">
+                <img src={`/images/avatars/${p.a}.jpg`} alt={p.n} loading="lazy" className="mx-auto size-24 rounded-full object-cover" />
+                <div className="mt-4 font-display text-lg font-bold">{p.n}</div>
+                <div className="text-sm text-foreground/70">{p.r}</div>
+                <div className="mt-3 flex items-center justify-center gap-1 text-star"><Star className="size-4 fill-current" /><span className="text-foreground">4.9 · <b>${p.rate}</b>/hr</span></div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-background py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-4xl font-extrabold">Latest work</h2>
+              <p className="mt-2 text-muted-foreground">Fresh projects posted by businesses this week.</p>
+            </div>
+            <Link to="/jobs" className="font-semibold hover:underline">See all jobs →</Link>
+          </div>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {works.map((w) => (
+              <Link key={w.t} to="/jobs" className="overflow-hidden rounded-2xl border bg-background shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <img src={`/images/jobs/${w.img}.jpg`} alt={w.t} loading="lazy" width={400} height={260} className="aspect-[3/2] w-full object-cover" />
+                <div className="p-5">
+                  <span className="rounded-full bg-hero px-3 py-1 text-xs font-medium">{w.c}</span>
+                  <div className="mt-3 font-display text-lg font-bold">{w.t}</div>
+                  <div className="mt-1 text-sm text-muted-foreground">Budget {w.b}</div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 md:grid-cols-2">
+          <div>
+            <h2 className="font-display text-4xl font-extrabold">Why businesses choose CONNECT</h2>
+            <ul className="mt-8 space-y-5">
+              {[["Vetted profiles", "Every featured freelancer is checked for identity, portfolio quality and client ratings."], ["Clear pricing", "Rates and budgets are visible up front — no surprise quotes."], ["Safe payments", "Money is held securely and released when you approve the work."]].map(([t, d]) => (
+                <li key={t} className="flex gap-4"><ShieldCheck className="mt-1 size-6 shrink-0" /><div><b>{t}</b><p className="text-muted-foreground">{d}</p></div></li>
+              ))}
+            </ul>
+          </div>
+          <img src="/images/misc/about-team.jpg" alt="Team collaborating with a freelancer on a video call" loading="lazy" className="aspect-[4/3] w-full rounded-3xl object-cover shadow-xl" />
+        </div>
+      </section>
+
+      <section className="bg-background py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="text-center font-display text-4xl font-extrabold">What our clients say</h2>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {reviews.map((r) => (
+              <figure key={r.n} className="rounded-2xl bg-glass p-7 shadow-md backdrop-blur">
+                <div className="text-star">★★★★★</div>
+                <blockquote className="mt-3 text-foreground/85">“{r.q}”</blockquote>
+                <figcaption className="mt-5 flex items-center gap-3"><img src={`/images/avatars/${r.a}.jpg`} alt="" loading="lazy" className="size-10 rounded-full object-cover" /><b>{r.n}</b></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-6 pb-20">
+        <div className="mx-auto max-w-6xl rounded-3xl bg-foreground px-8 py-14 text-center text-background">
+          <h2 className="font-display text-4xl font-extrabold">Ready to get work done?</h2>
+          <p className="mt-3 opacity-80">Join thousands of businesses and freelancers already on CONNECT.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Link to="/register" className="rounded-full bg-background px-8 py-3 font-semibold text-foreground">Get started</Link>
+            <Link to="/post-job" className="rounded-full border border-background/60 px-8 py-3 font-semibold">Post a job</Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-foreground py-10 text-background/80">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-sm">
+          <span className="font-display font-bold tracking-[0.3em] text-background">CONNECT</span>
+          <nav className="flex flex-wrap gap-6">
+            <Link to="/explore" search={{ p: "/about" }}>About</Link>
+            <Link to="/explore" search={{ p: "/faq" }}>FAQ</Link>
+            <Link to="/explore" search={{ p: "/contact" }}>Contact</Link>
+          </nav>
+          <span>© {new Date().getFullYear()} CONNECT</span>
+        </div>
+      </footer>
+    </>
   );
 }

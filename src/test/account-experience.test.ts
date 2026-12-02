@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import { accountHome, accountLinks, isAccountType, matchesWorkView } from "@/lib/account-experience";
+describe("Account experiences", () => {
+  it("opens Find Work for freelancers", () => expect(accountHome("freelancer")).toBe("/jobs"));
+  it("opens Responses for the hiring account", () => expect(accountHome("employee")).toBe("/responses"));
+  it("shows freelancer work links instead of hiring links", () => {
+    expect(accountLinks("freelancer").map((l) => l.to)).toEqual(["/jobs", "/applications", "/active-projects"]);
+  });
+  it("shows the hiring account's job and response links", () => {
+    expect(accountLinks("employee").map((l) => l.to)).toEqual(["/post-job", "/responses", "/my-jobs", "/freelancers"]);
+  });
+  it("rejects privileged or unknown account choices", () => {
+    expect(isAccountType("admin")).toBe(false);
+    expect(isAccountType("employee")).toBe(true);
+    expect(isAccountType("freelancer")).toBe(true);
+  });
+  const job = { id: "job", client_id: "client", freelancer_id: "worker", status: "in_progress" };
+  it("shows only the current user's posted jobs", () => {
+    expect(matchesWorkView(job, [], "client", "posted")).toBe(true);
+    expect(matchesWorkView(job, [], "other-client", "posted")).toBe(false);
+  });
+  it("shows only applications submitted by the current freelancer", () => {
+    const requests = [{ job_id: "job", freelancer_id: "worker" }];
+    expect(matchesWorkView(job, requests, "worker", "applications")).toBe(true);
+    expect(matchesWorkView(job, requests, "other-worker", "applications")).toBe(false);
+  });
+  it("shows active work only after assignment to the freelancer", () => {
+    expect(matchesWorkView(job, [], "worker", "active")).toBe(true);
+    expect(matchesWorkView({ ...job, status: "open", freelancer_id: null }, [], "worker", "active")).toBe(false);
+    expect(matchesWorkView(job, [], "other-worker", "active")).toBe(false);
+  });
+});

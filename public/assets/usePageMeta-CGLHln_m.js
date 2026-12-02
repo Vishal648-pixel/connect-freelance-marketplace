@@ -1,0 +1,1 @@
+import{r as a}from"./index-C4xWraWs.js";function m(t,n){a.useEffect(()=>{if(document.title=t?`${t} — CONNECT`:"CONNECT — Find Talent. Get Work Done.",n){let e=document.querySelector('meta[name="description"]');e||(e=document.createElement("meta"),e.name="description",document.head.appendChild(e)),e.content=n}},[t,n])}export{m as u};

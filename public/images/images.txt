@@ -1,0 +1,41 @@
+CONNECT — image manifest
+========================
+All images on this site were generated in-house for CONNECT with the Muse
+image-generation tool (media.generate_image) — no stock photos, no external
+hotlinks. Four contact-sheet grids were generated in one consistent style
+(soft dusty blue-grey / sage palette, photorealistic, clean modern) and each
+cell was cropped out locally with ffmpeg.
+
+Source grids (kept outside the repo, in the build scratch folder):
+  grid-freelancer-portraits  (4x2) -> avatars/david, amara, kenji, lena,
+                                      omar, priya, mateo, sofia
+  grid-testimonial-portraits (3x2) -> avatars/testimonial-t1..t6
+                                      (Rachel Kim, Tom Alvarez, Helen Brooks,
+                                       Yusuf Rahman, Clara Jensen, Marcus Lee)
+  grid-blog-covers           (3x2) -> blog/post-hire-first-freelancer,
+                                      post-job-post-that-works,
+                                      post-pricing-freelance-work,
+                                      post-remote-collaboration,
+                                      post-freelancer-profile,
+                                      post-vetting-explained
+                                      (+ misc/about-team, cropped wider from
+                                       the remote-collaboration cell)
+  grid-jobs                  (4x2) -> jobs/job-landing, job-dashboard,
+                                      job-db-audit, job-mobile-ux,
+                                      job-api-payments, job-cards, job-store,
+                                      job-data-migration
+
+Reuse map (same file referenced, not duplicated):
+  categories (seedData CATEGORIES.image) -> the matching jobs/*.jpg file
+  services (features/services constants) -> jobs/*.jpg per service
+  solutions cards                        -> blog/*.jpg + jobs/job-cards.jpg
+  process page banner                    -> blog/post-hire-first-freelancer.jpg
+
+Processing: avatars 240x240, blog covers 900x600, jobs 800x560,
+about banner 1200x640, JPEG quality ~80 (ffmpeg -q:v 3).
+Every file verified: valid JPEG, > 8 KB. Total folder size ~1.1 MB.
+
+Fallbacks: if a photo path is empty or a file fails to load, the UI falls
+back to the original initials/gradient tiles (Avatar component and the
+thumb/blog-thumb overlays). Admin-added entries without a photo use the
+fallback automatically.
