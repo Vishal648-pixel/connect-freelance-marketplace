@@ -1,0 +1,20 @@
+{
+  "source": "code archive (connect-supabase.zip): CONNECT freelance marketplace, TanStack Start + own Supabase project",
+  "capabilities": [
+    {"capability": "code", "source": "src/ (TanStack Start routes, components, lib, hooks, tests)", "outcome": "migrate", "status": "pending", "next_action": "Copy app source into project; regenerate Cloud client files"},
+    {"capability": "assets", "source": "public/images, public/fonts, favicon.svg, prebuilt CONNECT site (connect.html + assets/)", "outcome": "migrate", "status": "pending", "next_action": "Copy public files"},
+    {"capability": "schema", "source": "supabase/migrations (profiles, jobs, job_requests, user_roles, RPCs, triggers)", "outcome": "migrate", "status": "pending", "next_action": "Apply as Lovable Cloud migration"},
+    {"capability": "authorization", "source": "RLS policies + SECURITY DEFINER RPCs (apply_job, accept_request, reject_request, choose_account_type)", "outcome": "migrate", "status": "pending", "next_action": "Apply with schema; verify owner-only actions"},
+    {"capability": "records", "source": "old Supabase project tables (no export attached)", "outcome": "migrate", "status": "pending", "next_action": "Request per-table CSV/JSON exports after preview"},
+    {"capability": "auth identities", "source": "old Supabase auth.users (no export attached)", "outcome": "migrate", "status": "pending", "next_action": "Request users export (ids, emails); import, users set new password via reset link on first visit"},
+    {"capability": "auth email/password", "source": "Supabase Auth email/password + reset password", "outcome": "migrate to Lovable Cloud auth", "status": "pending", "next_action": "Verify signup, login, reset"},
+    {"capability": "auth google", "source": "supabase.auth.signInWithOAuth google", "outcome": "migrate to Lovable Cloud managed Google sign-in", "status": "pending", "next_action": "Configure managed Google sign-in"},
+    {"capability": "storage bucket", "source": "private job-resumes bucket + storage policies", "outcome": "migrate", "status": "pending", "next_action": "Create bucket and policies in Cloud"},
+    {"capability": "uploaded file bytes", "source": "resume files in old job-resumes bucket", "outcome": "migrate", "status": "pending", "next_action": "Request resume files download after preview (tied to record import)"},
+    {"capability": "java backend", "source": "backend/ Spring Boot API (own app_* tables, local disk resumes)", "outcome": "not carried", "status": "pending", "next_action": "Not called by the web app (all features use the database directly); Java cannot run in Lovable; confirm with user"},
+    {"capability": "public endpoints/webhooks/schedules", "source": "none found in web app", "outcome": "n/a", "status": "verified", "next_action": "none"},
+    {"capability": "secrets", "source": ".env.example: Supabase URL/publishable key only (service role optional, unused)", "outcome": "replaced by Lovable Cloud config", "status": "pending", "next_action": "none beyond enabling Cloud"},
+    {"capability": "cutover", "source": "old Supabase auth redirect URLs / domain", "outcome": "migrate", "status": "pending", "next_action": "Old project can be retired after data import"},
+    {"capability": "verification", "source": "-", "outcome": "verify", "status": "pending", "next_action": "Build, tests, signed-in post/apply/select flow"}
+  ]
+}
