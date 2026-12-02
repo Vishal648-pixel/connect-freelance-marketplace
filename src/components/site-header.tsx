@@ -45,8 +45,8 @@ export function SiteHeader() {
           </>
         ) : (
           <>
-            <Button asChild variant="outline" size="sm"><Link to="/login">Log in</Link></Button>
-            <Button asChild size="sm"><Link to="/register">Join us</Link></Button>
+            <Button asChild variant="outline" className="h-11 rounded-full px-6 text-base"><Link to="/login">Log in</Link></Button>
+            <Button asChild className="h-11 rounded-full px-7 text-base"><Link to="/register">Join us</Link></Button>
           </>
         )}
       </div>

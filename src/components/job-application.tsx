@@ -5,10 +5,13 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/external-supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { RESUME_BUCKET, resumeError } from "@/lib/job-workflow";
+import { useServerFn } from "@tanstack/react-start";
+import { resumeError } from "@/lib/job-workflow";
+import { uploadResume } from "@/lib/resumes.functions";
 
-export function JobApplication({ job, userId, onClose }: { job: { id: string; title: string }; userId: string; onClose: () => void }) {
+export function JobApplication({ job, onClose }: { job: { id: string; title: string }; userId: string; onClose: () => void }) {
   const qc = useQueryClient();
+  const upload = useServerFn(uploadResume);
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -19,21 +22,16 @@ export function JobApplication({ job, userId, onClose }: { job: { id: string; ti
     const invalid = resumeError(file);
     if (invalid) { setError(invalid); return; }
     setBusy(true); setError(null);
-    const extension = file.name.split(".").pop()?.toLowerCase() ?? "pdf";
-    const path = `${userId}/${crypto.randomUUID()}.${extension}`;
-    let uploaded = false;
     try {
-      const contentType = extension === "pdf" ? "application/pdf" : extension === "doc" ? "application/msword" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-      const upload = await supabase.storage.from(RESUME_BUCKET).upload(path, file, { contentType, upsert: false });
-      if (upload.error) throw upload.error;
-      uploaded = true;
-      const result = await supabase.rpc("apply_job", { _job_id: job.id, _resume_path: path, _resume_name: file.name, _message: message.trim() });
+      const form = new FormData();
+      form.append("file", file);
+      const saved = await upload({ data: form });
+      const result = await supabase.rpc("apply_job", { _job_id: job.id, _resume_path: saved.path, _resume_name: saved.name, _message: message.trim() });
       if (result.error) throw result.error;
       await qc.invalidateQueries({ queryKey: ["job_requests"] });
       toast.success("Application and resume sent to the client.");
       onClose();
     } catch (err) {
-      if (uploaded) await supabase.storage.from(RESUME_BUCKET).remove([path]);
       setError(err instanceof Error ? err.message : (err as { message?: string })?.message ?? "Couldn't send your application. Please try again.");
     } finally { setBusy(false); }
   }

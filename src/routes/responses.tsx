@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Check, Download, X, Inbox } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/site-header";
@@ -10,6 +11,7 @@ import { supabase } from "@/integrations/external-supabase/client";
 import { jobsOptions, requestsOptions } from "@/lib/job-queries";
 import { isSetupMissing } from "@/lib/account-queries";
 import { canReview, RESUME_BUCKET } from "@/lib/job-workflow";
+import { getResumeLink } from "@/lib/resumes.functions";
 
 export const Route = createFileRoute("/responses")({
   head: () => ({ meta: [
@@ -28,6 +30,7 @@ function Responses() {
   const requests = useQuery(requestsOptions(user?.id));
   const [filter, setFilter] = useState("all");
   const [resumeBusy, setResumeBusy] = useState<string | null>(null);
+  const resumeLink = useServerFn(getResumeLink);
   const ownJobs = (jobs.data ?? []).filter((j) => j.client_id === user?.id);
   const applications = (requests.data ?? []).filter((r) => ownJobs.some((j) => j.id === r.job_id) && (filter === "all" || r.status === filter));
   const review = useMutation({
@@ -42,16 +45,23 @@ function Responses() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
-  async function openResume(id: string, path: string) {
+  async function openResume(id: string) {
     setResumeBusy(id);
     // Open on the click so browsers allow the new tab; populate it only after access is verified.
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
     try {
-      const { data, error } = await supabase.storage.from(RESUME_BUCKET).createSignedUrl(path, 60);
-      if (error) throw error;
-      if (tab) tab.location.href = data.signedUrl;
-      else window.location.assign(data.signedUrl);
+      const link = await resumeLink({ data: { requestId: id } });
+      let url: string;
+      if (link.kind === "s3") url = link.url;
+      else {
+        // Resumes sent before the move to Amazon S3 stay in the original storage bucket.
+        const { data, error } = await supabase.storage.from(RESUME_BUCKET).createSignedUrl(link.path, 60);
+        if (error) throw error;
+        url = data.signedUrl;
+      }
+      if (tab) tab.location.href = url;
+      else window.location.assign(url);
     } catch (e) { tab?.close(); toast.error(e instanceof Error ? e.message : "Couldn't open this resume."); }
     finally { setResumeBusy(null); }
   }
@@ -70,7 +80,7 @@ function Responses() {
               <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h2 className="break-words text-xl font-bold">{r.freelancer_name}</h2><p className="mt-1 break-words text-sm text-muted-foreground">{job.title}</p></div><span className="rounded-md bg-muted px-2 py-1 text-xs font-semibold">{r.status === "accepted" ? "Selected" : r.status === "declined" ? "Rejected" : "Pending"}</span></div>
               <p className="mt-3 text-xs text-muted-foreground">Applied {new Date(r.created_at).toLocaleDateString()}</p>
               {r.message && <p className="mt-4 whitespace-pre-wrap break-words text-sm">{r.message}</p>}
-              <div className="mt-5 border-t border-border pt-4">{r.resume_path ? <Button variant="outline" disabled={resumeBusy === r.id} onClick={() => { if (r.resume_path) openResume(r.id, r.resume_path); }}><Download />{resumeBusy === r.id ? "Opening…" : "View resume"}</Button> : <p className="text-sm text-muted-foreground">No resume attached to this earlier application.</p>}{r.resume_name && <p className="mt-2 break-all text-xs text-muted-foreground">{r.resume_name}</p>}</div>
+              <div className="mt-5 border-t border-border pt-4">{r.resume_path ? <Button variant="outline" disabled={resumeBusy === r.id} onClick={() => openResume(r.id)}><Download />{resumeBusy === r.id ? "Opening…" : "View resume"}</Button> : <p className="text-sm text-muted-foreground">No resume attached to this earlier application.</p>}{r.resume_name && <p className="mt-2 break-all text-xs text-muted-foreground">{r.resume_name}</p>}</div>
               {actionable && <div className="mt-5 flex flex-wrap gap-2"><Button disabled={review.isPending} onClick={() => review.mutate({ id: r.id, action: "select" })}><Check />Select & start</Button><Button variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: r.id, action: "reject" })}><X />Reject</Button></div>}
               {r.status === "accepted" && <p className="mt-4 text-sm font-semibold">Work in progress</p>}
             </article>;

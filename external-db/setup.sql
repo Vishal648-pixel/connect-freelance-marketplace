@@ -152,7 +152,7 @@ BEGIN
  IF _uid IS NULL THEN RAISE EXCEPTION 'Please log in first'; END IF;
  SELECT * INTO _job FROM public.jobs WHERE id = _job_id FOR UPDATE;
  IF NOT FOUND OR _job.status <> 'open' OR _job.client_id = _uid THEN RAISE EXCEPTION 'This job is not open for applications'; END IF;
- IF _resume_path IS NULL OR split_part(_resume_path, '/', 1) <> _uid::text OR NULLIF(trim(_resume_name), '') IS NULL OR NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id = 'job-resumes' AND name = _resume_path) THEN RAISE EXCEPTION 'Please upload your resume first'; END IF;
+ IF _resume_path IS NULL OR split_part(_resume_path, '/', 1) <> _uid::text OR NULLIF(trim(_resume_name), '') IS NULL OR (split_part(_resume_path, '/', 2) <> 's3' AND NOT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id = 'job-resumes' AND name = _resume_path)) THEN RAISE EXCEPTION 'Please upload your resume first'; END IF;
  IF EXISTS (SELECT 1 FROM public.job_requests WHERE job_id = _job_id AND freelancer_id = _uid) THEN RAISE EXCEPTION 'You have already applied to this job'; END IF;
  SELECT full_name INTO _name FROM public.profiles WHERE id = _uid;
  INSERT INTO public.job_requests(job_id, freelancer_id, freelancer_name, message, resume_path, resume_name)
