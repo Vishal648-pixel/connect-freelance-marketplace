@@ -1,0 +1,33 @@
+server:
+  port: ${PORT:8081}
+spring:
+  datasource:
+    # Supabase -> Project Settings -> Database -> JDBC connection string
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        # Keep the API's own tables in a private schema. Tables in "public" are reachable
+        # through Supabase's web API with the public key, so they must never be created there.
+        default_schema: ${DB_SCHEMA:connect_api}
+        hbm2ddl:
+          create_namespaces: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # e.g. https://<project-ref>.supabase.co/auth/v1
+          issuer-uri: ${TOKEN_ISSUER}
+          jwk-set-uri: ${TOKEN_ISSUER}/.well-known/jwks.json
+app:
+  cors-origins: ${CORS_ORIGINS:http://localhost:8080}
+  resume-dir: ${RESUME_DIR:./uploads/resumes}

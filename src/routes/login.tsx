@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
 import { accountHome, isAccountType } from "@/lib/account-experience";
 import { chooseAccountType } from "@/lib/account-queries";
@@ -11,6 +12,8 @@ import { AuthShell, LineField, leafButton, SocialButtons } from "@/components/au
 import { AccountTypeChoice, type AccountType } from "@/components/account-type-choice";
 import { useValidatedForm } from "@/hooks/use-validated-form";
 import { emailOnlySchema, friendlyAuthError, loginSchema, validateFields } from "@/lib/auth-validation";
+import { checkAuthAttempt } from "@/lib/auth-rate-limit.functions";
+import { rateLimitMessage } from "@/lib/rate-limit";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { account?: AccountType; next?: "home" } => ({
@@ -40,6 +43,7 @@ function Login() {
   const search = Route.useSearch();
   const form = useValidatedForm(loginSchema, { email: "", password: "" });
   const [busy, setBusy] = useState(false);
+  const checkAttempt = useServerFn(checkAuthAttempt);
   const [accountType, setAccountType] = useState<AccountType>(search.account ?? "freelancer");
 
   useEffect(() => {
@@ -63,6 +67,8 @@ function Login() {
     setBusy(true);
     try {
       if (!user) {
+        const gate = await checkAttempt({ data: { action: "login" } });
+        if (!gate.allowed) { toast.error(rateLimitMessage(gate.retryAfterSeconds)); return; }
         const { error } = await supabase.auth.signInWithPassword({ email: form.values.email.trim(), password: form.values.password });
         if (error) throw error;
       }
@@ -82,6 +88,13 @@ function Login() {
       form.touch("email");
       formRef.current?.querySelector<HTMLInputElement>('[name="email"]')?.focus();
       toast.error("Enter a valid email above, then tap Forgot password again.");
+      return;
+    }
+    try {
+      const gate = await checkAttempt({ data: { action: "reset" } });
+      if (!gate.allowed) { toast.error(rateLimitMessage(gate.retryAfterSeconds)); return; }
+    } catch {
+      toast.error("Couldn't reach the server. Check your internet connection and try again.");
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(form.values.email.trim(), { redirectTo: `${window.location.origin}/reset-password` });

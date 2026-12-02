@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Lock, Mail, Phone, User } from "lucide-react";
 import { supabase } from "@/integrations/external-supabase/client";
@@ -8,6 +9,8 @@ import { AuthShell, LineField, leafButton, SocialButtons } from "@/components/au
 import { AccountTypeChoice, type AccountType } from "@/components/account-type-choice";
 import { useValidatedForm } from "@/hooks/use-validated-form";
 import { friendlyAuthError, normalizeMobile, registerSchema } from "@/lib/auth-validation";
+import { checkAuthAttempt } from "@/lib/auth-rate-limit.functions";
+import { rateLimitMessage } from "@/lib/rate-limit";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -26,6 +29,7 @@ export const Route = createFileRoute("/register")({
 function Register() {
   const form = useValidatedForm(registerSchema, { name: "", mobile: "", email: "", password: "" });
   const [busy, setBusy] = useState(false);
+  const checkAttempt = useServerFn(checkAuthAttempt);
   const [accountType, setAccountType] = useState<AccountType>("freelancer");
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -42,6 +46,8 @@ function Register() {
     const email = form.values.email.trim();
     const password = form.values.password;
     try {
+      const gate = await checkAttempt({ data: { action: "signup" } });
+      if (!gate.allowed) { toast.error(rateLimitMessage(gate.retryAfterSeconds)); return; }
       const { data, error } = await supabase.auth.signUp({
         email,
         password,

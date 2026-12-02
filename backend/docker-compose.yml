@@ -1,0 +1,9 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports: ["8081:8081"]
+    volumes: ["resumes:/data/resumes"]
+    restart: unless-stopped
+volumes:
+  resumes:
