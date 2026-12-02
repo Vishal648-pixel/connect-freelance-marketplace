@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { JobApplication } from "@/components/job-application";
 import { jobsOptions, requestsOptions } from "@/lib/job-queries";
 import { canApply } from "@/lib/job-workflow";
+import { sampleJobsFor } from "@/lib/sample-jobs";
 
 import { matchesWorkView, type WorkView } from "@/lib/account-experience";
 
@@ -21,6 +22,8 @@ export function WorkListing({ view = "available" }: { view?: WorkView }) {
   const title = { available: "Find Work", applications: "My applications", active: "Active projects", posted: "My jobs" }[view];
   const subtitle = { available: "Apply with your resume. Work starts when the client selects you.", applications: "Track your submitted applications and client decisions.", active: "Work where the client has selected you.", posted: "Your posted work and hiring progress." }[view];
   const requests = requestQuery.data ?? [];
+  const samples = sampleJobsFor(view);
+  const loadFailed = !!(jobQuery.error || requestQuery.error);
   const [applying, setApplying] = useState<{ id: string; title: string } | null>(null);
   const remove = useMutation({
     mutationFn: async (id: string) => {
@@ -34,7 +37,7 @@ export function WorkListing({ view = "available" }: { view?: WorkView }) {
     <SiteHeader />
     <main className="mx-auto max-w-[1400px] px-6 pb-20 lg:px-10">
       <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-4xl font-extrabold sm:text-5xl">{title}</h1><p className="mt-2 text-foreground/75">{subtitle}</p></div>{accountType !== "freelancer" && <Button asChild><Link to="/post-job">Post a job</Link></Button>}</div>
-      {ready && !user ? <p className="mt-10">Please <Link to="/login" className="font-semibold underline">log in</Link> to see open jobs.</p> : !ready || jobQuery.isPending || requestQuery.isPending ? <p className="mt-10">Loading jobs…</p> : jobQuery.error || requestQuery.error ? <div role="alert" className="mt-10 space-y-3"><p>Couldn't load jobs or applications.</p><Button variant="outline" onClick={() => { jobQuery.refetch(); requestQuery.refetch(); }}>Try again</Button></div> : jobs.length === 0 ? <div className="mt-10 space-y-4"><p>{view === "applications" ? "You haven’t applied to any jobs yet." : view === "active" ? "No active projects yet." : view === "posted" ? "You haven’t posted any jobs yet." : "No open jobs right now."}</p>{view === "posted" ? <Button asChild><Link to="/post-job">Post a job</Link></Button> : view !== "available" ? <Button asChild variant="outline"><Link to="/jobs">Find work</Link></Button> : null}</div> : <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {ready && !user ? <p className="mt-10">Please <Link to="/login" className="font-semibold underline">log in</Link> to see open jobs.</p> : !ready || jobQuery.isPending || requestQuery.isPending ? <p className="mt-10">Loading jobs…</p> : loadFailed && samples.length === 0 ? <div role="alert" className="mt-10 space-y-3"><p>Couldn't load jobs or applications.</p><Button variant="outline" onClick={() => { jobQuery.refetch(); requestQuery.refetch(); }}>Try again</Button></div> : jobs.length === 0 && samples.length === 0 ? <div className="mt-10 space-y-4"><p>{view === "applications" ? "You haven’t applied to any jobs yet." : view === "active" ? "No active projects yet." : view === "posted" ? "You haven’t posted any jobs yet." : "No open jobs right now."}</p>{view === "posted" ? <Button asChild><Link to="/post-job">Post a job</Link></Button> : view !== "available" ? <Button asChild variant="outline"><Link to="/jobs">Find work</Link></Button> : null}</div> : <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {jobs.map((j) => {
           const mine = user?.id === j.client_id;
           const takenByMe = user?.id === j.freelancer_id;
@@ -55,6 +58,14 @@ export function WorkListing({ view = "available" }: { view?: WorkView }) {
             </div>
           </article>;
         })}
+        {samples.map((j) => <article key={j.id} className="flex min-w-0 flex-col rounded-lg border border-border bg-background p-6 shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="rounded-md bg-muted px-3 py-1">{j.category}</span><span className="font-semibold text-muted-foreground">Open</span></div>
+          <h2 className="mt-4 break-words font-display text-xl font-bold">{j.title}</h2><p className="break-words text-sm text-muted-foreground">{j.company} · {j.duration}</p>
+          <p className="mt-3 line-clamp-3 flex-1 break-words text-sm">{j.description}</p>
+          <div className="mt-3 flex flex-wrap gap-1.5">{j.skills.map((s) => <span key={s} className="rounded-md border px-2 py-0.5 text-xs">{s}</span>)}</div>
+          <p className="mt-5 font-display text-2xl font-extrabold">${j.budget.toLocaleString()}<span className="text-sm font-normal text-muted-foreground"> {j.budget_type === "Hourly" ? "/hr" : "fixed"}</span></p>
+          <div className="mt-4 border-t border-border pt-4"><Button onClick={() => toast.info("This is a sample post — applications open on real job posts.")}>Apply with resume</Button></div>
+        </article>)}
       </div>}
     </main>
     {applying && user && <JobApplication job={applying} userId={user.id} onClose={() => setApplying(null)} />}
