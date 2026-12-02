@@ -1,6 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/external-supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -36,14 +35,7 @@ export function SiteHeader() {
     <header className="relative z-20 mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-10">
       <Link to="/" aria-label="CONNECT home"><Logo /></Link>
       <nav aria-label="Main navigation" className="order-3 flex w-full flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium lg:order-none lg:w-auto lg:gap-6 lg:text-base">
-        {!user ? null : accountType ? accountLinks(accountType).map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>) : <>
-          <Link to="/freelancers" className="hover:opacity-70">Find freelancers</Link>
-          <Link to="/jobs" className="hover:opacity-70">Find work</Link>
-          <Link to="/post-job" className="hover:opacity-70">Post a job</Link>
-          <Link to="/login" className="hover:opacity-70">Choose account type</Link>
-          <Link to="/explore" search={{ p: "/about" }} className="flex items-center gap-1 hover:opacity-70">About <ChevronDown className="size-4" /></Link>
-          <Link to="/explore" search={{ p: "/solutions" }} className="hover:opacity-70">Solutions</Link>
-        </>}
+        {user && accountType && accountLinks(accountType).map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>)}
       </nav>
       <div className="flex items-center gap-3">
         {user ? (

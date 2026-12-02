@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/external-supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { accountOptions } from "@/lib/account-queries";
+import { isAccountType } from "@/lib/account-experience";
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -16,5 +17,12 @@ export function useAuth() {
     return () => data.subscription.unsubscribe();
   }, []);
   const account = useQuery(accountOptions(user?.id));
-  return { user, ready, accountType: account.data ?? null, accountReady: ready && (!user || account.isSuccess), accountError: account.error };
+  const metaType = user?.user_metadata?.["account_type"];
+  const fallbackType = isAccountType(metaType) ? metaType : null;
+  const accountType = account.data ?? fallbackType;
+  return {
+    user, ready, accountType,
+    accountReady: ready && (!user || account.isSuccess || account.isError || !!fallbackType),
+    accountError: accountType ? null : account.error,
+  };
 }
