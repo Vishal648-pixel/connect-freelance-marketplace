@@ -1,15 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { accountHome, isAccountType } from "@/lib/account-experience";
 import { chooseAccountType } from "@/lib/account-queries";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Lock, Mail } from "lucide-react";
 import { supabase } from "@/integrations/external-supabase/client";
 import { AuthShell, LineField, leafButton, SocialButtons } from "@/components/auth-shell";
 import { AccountTypeChoice, type AccountType } from "@/components/account-type-choice";
+import { useValidatedForm } from "@/hooks/use-validated-form";
+import { emailOnlySchema, friendlyAuthError, loginSchema, validateFields } from "@/lib/auth-validation";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { account?: AccountType } => isAccountType(search["account"]) ? { account: search["account"] } : {},
@@ -26,19 +27,21 @@ export const Route = createFileRoute("/login")({
   component: Login,
 });
 
+const typeLabel = (t: AccountType) => (t === "freelancer" ? "Freelancer" : "Employee");
+
 function Login() {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const formRef = useRef<HTMLFormElement>(null);
   const { user, accountType: savedType, accountReady, accountError } = useAuth();
   const search = Route.useSearch();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const form = useValidatedForm(loginSchema, { email: "", password: "" });
   const [busy, setBusy] = useState(false);
   const [accountType, setAccountType] = useState<AccountType>(search.account ?? "freelancer");
 
   useEffect(() => {
-    if (user && accountReady && savedType) navigate({ to: accountHome(savedType), replace: true });
-  }, [user, accountReady, savedType, navigate]);
+    if (user && accountReady && savedType && !busy) navigate({ to: accountHome(savedType), replace: true });
+  }, [user, accountReady, savedType, busy, navigate]);
   useEffect(() => {
     if (!user || !accountReady || savedType || !search.account) return;
     let active = true;
@@ -46,40 +49,59 @@ function Login() {
     return () => { active = false; };
   }, [user, accountReady, savedType, search.account, qc]);
 
+  function focusFirstError() {
+    const key = form.firstError();
+    if (key) formRef.current?.querySelector<HTMLInputElement>(`[name="${key}"]`)?.focus();
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!user && !form.check()) { focusFirstError(); return; }
     setBusy(true);
     try {
       if (!user) {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: form.values.email.trim(), password: form.values.password });
         if (error) throw error;
       }
       const type = await chooseAccountType(accountType);
       await qc.invalidateQueries({ queryKey: ["account-type"] });
+      if (type !== accountType) toast.info(`This account is registered as ${typeLabel(type) === "Employee" ? "an Employee" : "a Freelancer"}, so we opened your ${typeLabel(type)} pages.`);
+      else toast.success("Welcome back!");
       navigate({ to: accountHome(type), replace: true });
-    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't log in. Please try again."); }
-    finally { setBusy(false); }
+    } catch (e) {
+      toast.error(e instanceof Error ? friendlyAuthError(e.message) : "Couldn't log in. Please try again.");
+    } finally { setBusy(false); }
   }
 
   async function forgot() {
-    if (!email) { toast.error("Enter your email first."); return; }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-    if (error) { toast.error(error.message); return; }
-    toast.success("Check your email for a reset link.");
+    const errors = validateFields(emailOnlySchema, { email: form.values.email });
+    if (errors.email) {
+      form.touch("email");
+      formRef.current?.querySelector<HTMLInputElement>('[name="email"]')?.focus();
+      toast.error("Enter a valid email above, then tap Forgot password again.");
+      return;
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(form.values.email.trim(), { redirectTo: `${window.location.origin}/reset-password` });
+    if (error) { toast.error(friendlyAuthError(error.message)); return; }
+    toast.success("If an account exists for that email, a reset link is on its way.");
   }
 
   return (
     <AuthShell title="Login" subtitle="Log in to find talent and get work done">
-      <form onSubmit={submit} className="mx-auto max-w-sm space-y-6">
+      <form ref={formRef} onSubmit={submit} noValidate className="mx-auto max-w-sm space-y-5">
         <AccountTypeChoice value={accountType} onChange={setAccountType} disabled={busy} />
-        {accountError && <p role="alert">Couldn't load your account choice. Please try again.</p>}
-        {!user && <><LineField label="Email" type="email" required autoComplete="email" icon={<Mail />} value={email} onChange={(e) => setEmail(e.target.value)} />
-        <LineField label="Password" type="password" required autoComplete="current-password" icon={<Lock />} value={password} onChange={(e) => setPassword(e.target.value)} />
-        <div className="flex items-center justify-between text-sm"><label className="flex items-center gap-2"><input type="checkbox" defaultChecked /> Remember me</label><button type="button" onClick={forgot} className="hover:underline">Forgot Password?</button></div>
+        {accountError && <p role="alert" className="text-sm text-destructive">Couldn't load your account choice. Please try again.</p>}
+        {!user && <>
+          <LineField label="Email" type="email" autoComplete="email" inputMode="email" maxLength={255} icon={<Mail />} {...form.field("email")} />
+          <LineField label="Password" type="password" autoComplete="current-password" maxLength={72} icon={<Lock />} {...form.field("password")} />
+          <div className="flex items-center justify-between text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" defaultChecked className="accent-foreground" /> Remember me</label>
+            <button type="button" onClick={forgot} disabled={busy} className="font-medium hover:underline">Forgot password?</button>
+          </div>
         </>}
-        <Button type="submit" disabled={busy} className={leafButton}>{busy ? "Logging in…" : user ? "Continue" : "Login"}</Button>
-        {!user && <SocialButtons accountType={accountType} />}
-        <p className="text-center text-sm opacity-90">Don't have an account? <Link to="/register" className="font-semibold hover:underline">Register</Link></p>
+        <button type="submit" disabled={busy} className={leafButton}>{busy ? "Logging in…" : user ? "Continue" : "Login"}</button>
+        {!user && <SocialButtons accountType={accountType} disabled={busy} />}
+        <p className="text-center text-sm text-foreground/85">Don't have an account? <Link to="/register" className="font-semibold hover:underline">Register</Link></p>
       </form>
     </AuthShell>
   );

@@ -1,11 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { accountHome } from "@/lib/account-experience";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Lock, Mail, Phone, User } from "lucide-react";
+import { accountHome } from "@/lib/account-experience";
 import { supabase } from "@/integrations/external-supabase/client";
 import { AuthShell, LineField, leafButton, SocialButtons } from "@/components/auth-shell";
 import { AccountTypeChoice, type AccountType } from "@/components/account-type-choice";
+import { useValidatedForm } from "@/hooks/use-validated-form";
+import { friendlyAuthError, normalizeMobile, registerSchema } from "@/lib/auth-validation";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -22,44 +25,70 @@ export const Route = createFileRoute("/register")({
 });
 
 function Register() {
-  const [f, setF] = useState({ name: "", mobile: "", email: "", password: "" });
+  const form = useValidatedForm(registerSchema, { name: "", mobile: "", email: "", password: "" });
   const [busy, setBusy] = useState(false);
   const [accountType, setAccountType] = useState<AccountType>("freelancer");
   const navigate = useNavigate();
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+  const qc = useQueryClient();
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
-    const { data, error } = await supabase.auth.signUp({
-      email: f.email,
-      password: f.password,
-      options: { emailRedirectTo: `${window.location.origin}/login`, data: { full_name: f.name, mobile: f.mobile, account_type: accountType } },
-    });
-    if (error) { setBusy(false); toast.error(error.message); return; }
-    let session = data.session;
-    if (!session) {
-      const signIn = await supabase.auth.signInWithPassword({ email: f.email, password: f.password });
-      session = signIn.data.session;
+    if (!form.check()) {
+      const key = form.firstError();
+      if (key) formRef.current?.querySelector<HTMLInputElement>(`[name="${key}"]`)?.focus();
+      return;
     }
-    setBusy(false);
-    if (!session) { toast.error("Your account was created, but sign-in is blocked until email confirmation is turned off."); return; }
-    toast.success("Welcome to CONNECT!");
-    navigate({ to: accountHome(accountType), replace: true });
+    setBusy(true);
+    const email = form.values.email.trim();
+    const password = form.values.password;
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/login`,
+          data: { full_name: form.values.name.trim().replace(/\s+/g, " "), mobile: normalizeMobile(form.values.mobile), account_type: accountType },
+        },
+      });
+      if (error) throw error;
+      // An empty identities list means this email is already registered.
+      if (data.user && data.user.identities?.length === 0) throw new Error("User already registered");
+      let session = data.session;
+      if (!session) {
+        const signIn = await supabase.auth.signInWithPassword({ email, password });
+        if (signIn.error?.message.toLowerCase().includes("email not confirmed")) {
+          toast.success("Account created! Open the confirmation link we emailed you, then log in.");
+          navigate({ to: "/login", search: { account: accountType }, replace: true });
+          return;
+        }
+        if (signIn.error) throw signIn.error;
+        session = signIn.data.session;
+      }
+      if (!session) throw new Error("Couldn't sign you in. Please log in.");
+      await qc.invalidateQueries({ queryKey: ["account-type"] });
+      toast.success("Welcome to CONNECT!");
+      navigate({ to: accountHome(accountType), replace: true });
+    } catch (e) {
+      toast.error(e instanceof Error ? friendlyAuthError(e.message) : "Couldn't create your account. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <AuthShell title="Register" subtitle="Register here to find talent or get hired">
-      <form onSubmit={submit} className="mx-auto max-w-sm space-y-6">
-          <AccountTypeChoice value={accountType} onChange={setAccountType} disabled={busy} />
-          <LineField label="Name" required autoComplete="name" icon={<User />} value={f.name} onChange={set("name")} />
-          <LineField label="Mobile" type="tel" required autoComplete="tel" icon={<Phone />} value={f.mobile} onChange={set("mobile")} />
-          <LineField label="Email" type="email" required autoComplete="email" icon={<Mail />} value={f.email} onChange={set("email")} />
-          <LineField label="Password" type="password" required minLength={6} autoComplete="new-password" icon={<Lock />} value={f.password} onChange={set("password")} />
-          <button disabled={busy} className={leafButton}>{busy ? "Creating account…" : "Register"}</button>
-          <SocialButtons accountType={accountType} />
-          <p className="text-center text-sm opacity-90">Already have an account? <Link to="/login" className="font-semibold hover:underline">Login</Link></p>
-        </form>
+      <form ref={formRef} onSubmit={submit} noValidate className="mx-auto max-w-sm space-y-5">
+        <AccountTypeChoice value={accountType} onChange={setAccountType} disabled={busy} />
+        <LineField label="Name" autoComplete="name" maxLength={60} icon={<User />} {...form.field("name")} />
+        <LineField label="Mobile" type="tel" autoComplete="tel" inputMode="tel" maxLength={20} icon={<Phone />} {...form.field("mobile")} />
+        <LineField label="Email" type="email" autoComplete="email" inputMode="email" maxLength={255} icon={<Mail />} {...form.field("email")} />
+        <LineField label="Password" type="password" autoComplete="new-password" maxLength={72} icon={<Lock />} {...form.field("password")} />
+        {!form.errors.password && <p className="-mt-3 text-xs text-foreground/70">At least 8 characters, with a letter and a number.</p>}
+        <button type="submit" disabled={busy} className={leafButton}>{busy ? "Creating account…" : "Register"}</button>
+        <SocialButtons accountType={accountType} disabled={busy} />
+        <p className="text-center text-sm text-foreground/85">Already have an account? <Link to="/login" className="font-semibold hover:underline">Login</Link></p>
+      </form>
     </AuthShell>
   );
 }
