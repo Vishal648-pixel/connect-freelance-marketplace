@@ -10,10 +10,6 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   const navigate = useNavigate();
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-hero px-4 py-12">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 select-none">
-        <span className="absolute left-1/2 top-4 -translate-x-1/2 font-display text-[22vw] font-black leading-none tracking-tight text-background lg:text-[16rem]">CONNECT</span>
-        <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap font-display text-[13vw] font-black leading-none tracking-tight text-background/60 lg:text-[10rem]">FREELANCE</span>
-      </div>
       <div className="relative w-full max-w-md rounded-3xl border border-background/60 bg-background/35 px-7 py-9 text-foreground shadow-2xl backdrop-blur-xl sm:px-10">
         <button type="button" onClick={() => navigate({ to: "/" })} aria-label="Close and go home" className="absolute -right-3 -top-3 grid size-10 place-items-center rounded-full bg-foreground text-background shadow-lg transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
           <X className="size-5" />
@@ -56,13 +52,13 @@ export function LineField({ label, icon, error, id, ...props }: { label: string;
 
 export const leafButton = "block w-full rounded-lg bg-foreground py-3 font-semibold text-background shadow-lg transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-60";
 
-export function SocialButtons({ accountType = "freelancer", disabled = false }: { accountType?: AccountType; disabled?: boolean }) {
+export function SocialButtons({ accountType = "freelancer", disabled = false, openHome = false }: { accountType?: AccountType; disabled?: boolean; openHome?: boolean }) {
   const [busy, setBusy] = useState(false);
   async function oauth() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/login?account=${accountType}` },
+      options: { redirectTo: `${window.location.origin}/login?account=${accountType}${openHome ? "&next=home" : ""}` },
     });
     if (error) {
       setBusy(false);

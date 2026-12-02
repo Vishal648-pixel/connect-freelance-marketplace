@@ -13,7 +13,10 @@ import { useValidatedForm } from "@/hooks/use-validated-form";
 import { emailOnlySchema, friendlyAuthError, loginSchema, validateFields } from "@/lib/auth-validation";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>): { account?: AccountType } => isAccountType(search["account"]) ? { account: search["account"] } : {},
+  validateSearch: (search: Record<string, unknown>): { account?: AccountType; next?: "home" } => ({
+    ...(isAccountType(search["account"]) ? { account: search["account"] } : {}),
+    ...(search["next"] === "home" ? { next: "home" as const } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Log in — CONNECT" },
@@ -40,8 +43,8 @@ function Login() {
   const [accountType, setAccountType] = useState<AccountType>(search.account ?? "freelancer");
 
   useEffect(() => {
-    if (user && accountReady && savedType && !busy) navigate({ to: accountHome(savedType), replace: true });
-  }, [user, accountReady, savedType, busy, navigate]);
+    if (user && accountReady && savedType && !busy) navigate({ to: search.next === "home" ? "/" : accountHome(savedType), replace: true });
+  }, [user, accountReady, savedType, busy, navigate, search.next]);
   useEffect(() => {
     if (!user || !accountReady || savedType || !search.account) return;
     let active = true;
@@ -67,7 +70,7 @@ function Login() {
       await qc.invalidateQueries({ queryKey: ["account-type"] });
       if (type !== accountType) toast.info(`This account is registered as ${typeLabel(type) === "Employee" ? "an Employee" : "a Freelancer"}, so we opened your ${typeLabel(type)} pages.`);
       else toast.success("Welcome back!");
-      navigate({ to: accountHome(type), replace: true });
+      navigate({ to: search.next === "home" ? "/" : accountHome(type), replace: true });
     } catch (e) {
       toast.error(e instanceof Error ? friendlyAuthError(e.message) : "Couldn't log in. Please try again.");
     } finally { setBusy(false); }

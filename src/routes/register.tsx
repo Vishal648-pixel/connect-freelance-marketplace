@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Lock, Mail, Phone, User } from "lucide-react";
-import { accountHome } from "@/lib/account-experience";
 import { supabase } from "@/integrations/external-supabase/client";
 import { AuthShell, LineField, leafButton, SocialButtons } from "@/components/auth-shell";
 import { AccountTypeChoice, type AccountType } from "@/components/account-type-choice";
@@ -47,7 +46,7 @@ function Register() {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/login`,
+          emailRedirectTo: `${window.location.origin}/login?account=${accountType}&next=home`,
           data: { full_name: form.values.name.trim().replace(/\s+/g, " "), mobile: normalizeMobile(form.values.mobile), account_type: accountType },
         },
       });
@@ -59,7 +58,7 @@ function Register() {
         const signIn = await supabase.auth.signInWithPassword({ email, password });
         if (signIn.error?.message.toLowerCase().includes("email not confirmed")) {
           toast.success("Account created! Open the confirmation link we emailed you, then log in.");
-          navigate({ to: "/login", search: { account: accountType }, replace: true });
+          navigate({ to: "/login", search: { account: accountType, next: "home" }, replace: true });
           return;
         }
         if (signIn.error) throw signIn.error;
@@ -68,7 +67,8 @@ function Register() {
       if (!session) throw new Error("Couldn't sign you in. Please log in.");
       await qc.invalidateQueries({ queryKey: ["account-type"] });
       toast.success("Welcome to CONNECT!");
-      navigate({ to: accountHome(accountType), replace: true });
+      // New accounts land on the home page first.
+      navigate({ to: "/", replace: true });
     } catch (e) {
       toast.error(e instanceof Error ? friendlyAuthError(e.message) : "Couldn't create your account. Please try again.");
     } finally {
@@ -86,7 +86,7 @@ function Register() {
         <LineField label="Password" type="password" autoComplete="new-password" maxLength={72} icon={<Lock />} {...form.field("password")} />
         {!form.errors.password && <p className="-mt-3 text-xs text-foreground/70">At least 8 characters, with a letter and a number.</p>}
         <button type="submit" disabled={busy} className={leafButton}>{busy ? "Creating account…" : "Register"}</button>
-        <SocialButtons accountType={accountType} disabled={busy} />
+        <SocialButtons accountType={accountType} disabled={busy} openHome />
         <p className="text-center text-sm text-foreground/85">Already have an account? <Link to="/login" className="font-semibold hover:underline">Login</Link></p>
       </form>
     </AuthShell>
