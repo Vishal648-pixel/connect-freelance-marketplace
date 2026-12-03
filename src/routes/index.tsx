@@ -274,6 +274,7 @@ function HomeSections() {
           <span className="font-display font-bold tracking-[0.3em] text-background">CONNECT</span>
           <nav className="flex flex-wrap gap-6">
             <Link to="/explore" search={{ p: "/about" }}>About</Link>
+            <Link to="/explore" search={{ p: "/blog" }}>Blog</Link>
             <Link to="/explore" search={{ p: "/faq" }}>FAQ</Link>
             <Link to="/explore" search={{ p: "/contact" }}>Contact</Link>
           </nav>

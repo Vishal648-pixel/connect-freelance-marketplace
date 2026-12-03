@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountHome, accountLinks, isAccountType, matchesWorkView } from "@/lib/account-experience";
+import { accountHome, accountLinks, infoLinks, isAccountType, matchesWorkView } from "@/lib/account-experience";
 describe("Account experiences", () => {
   it("opens Find Work for freelancers", () => expect(accountHome("freelancer")).toBe("/jobs"));
   it("opens Responses for the hiring account", () => expect(accountHome("employee")).toBe("/responses"));
@@ -28,5 +28,9 @@ describe("Account experiences", () => {
     expect(matchesWorkView(job, [], "worker", "active")).toBe(true);
     expect(matchesWorkView({ ...job, status: "open", freelancer_id: null }, [], "worker", "active")).toBe(false);
     expect(matchesWorkView(job, [], "other-worker", "active")).toBe(false);
+  });
+  it("shows About, Blog and FAQ to everyone", () => {
+    expect(infoLinks.map((l) => l.label)).toEqual(["About", "Blog", "FAQ"]);
+    expect(infoLinks.map((l) => l.p)).toEqual(["/about", "/blog", "/faq"]);
   });
 });

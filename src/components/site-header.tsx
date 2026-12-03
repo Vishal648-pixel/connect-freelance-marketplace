@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/external-supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { accountLinks } from "@/lib/account-experience";
+import { accountLinks, infoLinks } from "@/lib/account-experience";
 
 export function Logo() {
   return (
@@ -40,42 +40,51 @@ export function SiteHeader() {
   return (
     <header className="relative z-20 mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5 lg:flex lg:justify-between lg:px-10">
       <Link to="/" aria-label="CONNECT home" className="min-w-0 justify-self-start"><Logo /></Link>
-      {links.length > 0 && (
-        <nav aria-label="Main navigation" className="hidden items-center gap-6 text-base font-medium lg:flex">
-          {links.map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>)}
-        </nav>
-      )}
+      <nav aria-label="Main navigation" className="hidden items-center gap-4 text-sm font-medium lg:flex xl:gap-6 xl:text-base">
+        {links.map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>)}
+        {infoLinks.map((link) => <Link key={link.p} to="/explore" search={{ p: link.p }} className="hover:opacity-70">{link.label}</Link>)}
+      </nav>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         {user ? (
           <>
             <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">Hi, {name}</span>
             <Button onClick={signOut} className="hidden lg:inline-flex">Log out</Button>
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="shrink-0 lg:hidden" aria-label="Open menu"><Menu className="size-5" /></Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="flex w-[82vw] max-w-xs flex-col">
-                <SheetHeader className="text-left">
-                  <SheetTitle>Menu</SheetTitle>
-                  <SheetDescription className="truncate">Hi, {name}</SheetDescription>
-                </SheetHeader>
-                <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-4 text-base font-medium">
-                  {links.map((link) => (
-                    <Link key={link.to} to={link.to} onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-accent" activeProps={{ className: "bg-accent font-bold" }}>{link.label}</Link>
-                  ))}
-                </nav>
-                <div className="mt-auto p-4">
-                  <Button onClick={() => { setMenuOpen(false); void signOut(); }} className="w-full">Log out</Button>
-                </div>
-              </SheetContent>
-            </Sheet>
           </>
         ) : (
           <>
-            <Button asChild variant="outline" className="h-10 rounded-full px-4 text-sm max-[359px]:px-3 sm:h-11 sm:px-6 sm:text-base"><Link to="/login">Log in</Link></Button>
-            <Button asChild className="h-10 rounded-full px-4 text-sm max-[359px]:px-3 sm:h-11 sm:px-7 sm:text-base"><Link to="/register">Join us</Link></Button>
+            <Button asChild variant="outline" className="h-10 rounded-full px-4 text-sm max-[359px]:hidden max-[389px]:px-3 sm:h-11 sm:px-6 sm:text-base"><Link to="/login">Log in</Link></Button>
+            <Button asChild className="h-10 rounded-full px-4 text-sm max-[389px]:px-3 sm:h-11 sm:px-7 sm:text-base"><Link to="/register">Join us</Link></Button>
           </>
         )}
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" className="shrink-0 rounded-full lg:hidden" aria-label="Open menu"><Menu className="size-5" /></Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="flex w-[82vw] max-w-xs flex-col">
+            <SheetHeader className="text-left">
+              <SheetTitle>Menu</SheetTitle>
+              <SheetDescription className="truncate">{user ? `Hi, ${name}` : "Browse CONNECT"}</SheetDescription>
+            </SheetHeader>
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-4 text-base font-medium">
+              {links.map((link) => (
+                <Link key={link.to} to={link.to} onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-accent" activeProps={{ className: "bg-accent font-bold" }}>{link.label}</Link>
+              ))}
+              {infoLinks.map((link) => (
+                <Link key={link.p} to="/explore" search={{ p: link.p }} onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-accent">{link.label}</Link>
+              ))}
+            </nav>
+            {!user && (
+              <div className="mt-auto p-4 min-[360px]:hidden">
+                <Button asChild variant="outline" className="w-full rounded-full"><Link to="/login" onClick={() => setMenuOpen(false)}>Log in</Link></Button>
+              </div>
+            )}
+            {user && (
+              <div className="mt-auto p-4">
+                <Button onClick={() => { setMenuOpen(false); void signOut(); }} className="w-full">Log out</Button>
+              </div>
+            )}
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   );
