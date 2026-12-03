@@ -40,7 +40,7 @@ export function SiteHeader() {
   return (
     <header className="relative z-20 mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5 lg:flex lg:justify-between lg:px-10">
       <Link to="/" aria-label="CONNECT home" className="min-w-0 justify-self-start"><Logo /></Link>
-      <nav aria-label="Main navigation" className="hidden items-center gap-4 text-sm font-medium lg:flex xl:gap-6 xl:text-base">
+      <nav aria-label="Main navigation" className="hidden items-center gap-4 text-sm font-semibold lg:flex xl:gap-8 xl:text-lg">
         {links.map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>)}
         {infoLinks.map((link) => <Link key={link.p} to="/explore" search={{ p: link.p }} className="hover:opacity-70">{link.label}</Link>)}
       </nav>
