@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+target
+uploads
+*.pem
+*.key
+*.log
+docker-compose*.yml

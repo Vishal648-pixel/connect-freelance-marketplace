@@ -1,0 +1,57 @@
+name: connect
+
+services:
+  web:
+    image: ${WEB_IMAGE:-connect-web:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${WEB_BIND_ADDRESS:-0.0.0.0}:${WEB_PORT:-80}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: 0.0.0.0
+      NITRO_PORT: "3000"
+      NITRO_HOST: 0.0.0.0
+      LOVABLE_API_KEY: ${LOVABLE_API_KEY:?Set LOVABLE_API_KEY in .env.ec2.local for S3 resume storage}
+      AWS_S3_API_KEY: ${AWS_S3_API_KEY:?Set AWS_S3_API_KEY in .env.ec2.local for S3 resume storage}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    image: ${API_IMAGE:-connect-api:latest}
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    # Keep Java off the public internet; EC2 can still check its health locally.
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      PORT: "8081"
+      DB_URL: ${DB_URL:?Set the PostgreSQL JDBC connection string in .env.ec2.local}
+      DB_USERNAME: ${DB_USERNAME:?Set the PostgreSQL username in .env.ec2.local}
+      DB_PASSWORD: ${DB_PASSWORD:?Set the PostgreSQL password in .env.ec2.local}
+      TOKEN_ISSUER: ${TOKEN_ISSUER:?Set the external auth issuer in .env.ec2.local}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set the public site origin in .env.ec2.local}
+      DB_SCHEMA: connect_api
+      DDL_AUTO: update
+      RESUME_DIR: /data/resumes
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=60.0"
+    volumes:
+      - api-resumes:/data/resumes
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  api-resumes:
