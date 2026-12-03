@@ -16,8 +16,12 @@ services:
       HOST: 0.0.0.0
       NITRO_PORT: "3000"
       NITRO_HOST: 0.0.0.0
-      LOVABLE_API_KEY: ${LOVABLE_API_KEY:?Set LOVABLE_API_KEY in .env.ec2.local for S3 resume storage}
-      AWS_S3_API_KEY: ${AWS_S3_API_KEY:?Set AWS_S3_API_KEY in .env.ec2.local for S3 resume storage}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+      AWS_S3_BUCKET: ${AWS_S3_BUCKET:?Set AWS_S3_BUCKET in .env.ec2.local}
+      AWS_USE_EC2_ROLE: ${AWS_USE_EC2_ROLE:-true}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
     logging:
       driver: json-file
       options:

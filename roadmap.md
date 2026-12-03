@@ -1,5 +1,11 @@
 # Deployment Phase 1
 
+## Direct S3 on EC2
+- [x] Replace gateway signing with direct AWS signing and EC2 IAM-role support.
+- [x] Update Compose settings and private-bucket IAM instructions.
+- [x] Test uploads/download signing and document live validation blockers (23 targeted tests passed).
+- [ ] Live EC2 resume upload and client download: blocked until the owner attaches the scoped IAM role, enables IMDSv2 hop limit 2, and deploys the updated code; this workspace has no direct AWS credentials or access to the EC2 session.
+
 - [x] Add a multi-stage Dockerfile and secret-safe build contexts.
 - [x] Add root Compose configuration for the Node web app and separate Java API.
 - [x] Add runtime settings template and build/pull instructions.

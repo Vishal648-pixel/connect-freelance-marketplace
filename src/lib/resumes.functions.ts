@@ -19,7 +19,8 @@ export const uploadResume = createServerFn({ method: "POST" })
     const ext = resumeExtension(file.name);
     if (invalid || !ext) throw new Error(invalid ?? "Choose a PDF, DOC or DOCX resume.");
     const path = s3ResumePath(context.userId, crypto.randomUUID(), ext);
-    const key = s3KeyFromResumePath(path)!;
+    const key = s3KeyFromResumePath(path);
+    if (!key) throw new Error("Couldn't prepare your resume upload.");
     await putS3Object(key, await file.arrayBuffer(), resumeContentType(ext));
     return { path, name: file.name.slice(0, 255) };
   });
