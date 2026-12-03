@@ -1,10 +1,16 @@
 # Deployment Phase 1
 
+## GitHub Actions CI/CD
+- [x] Add web tests, Java verification, and Docker build checks for pull requests and main.
+- [x] Add serialized, host-verified EC2 deployments with health checks and image rollback.
+- [x] Document required GitHub secrets and EC2 setup; validate the deployment script (45 app tests, 6 deployment tests, and actionlint passed).
+- [ ] First live GitHub deployment: requires the owner to add EC2 connection secrets and run the workflow.
+
 ## Direct S3 on EC2
 - [x] Replace gateway signing with direct AWS signing and EC2 IAM-role support.
 - [x] Update Compose settings and private-bucket IAM instructions.
 - [x] Test uploads/download signing and document live validation blockers (23 targeted tests passed).
-- [ ] Live EC2 resume upload and client download: blocked until the owner attaches the scoped IAM role, enables IMDSv2 hop limit 2, and deploys the updated code; this workspace has no direct AWS credentials or access to the EC2 session.
+- [x] Live EC2 resume upload and client download: owner confirmed both work on EC2; not independently retested in this workspace.
 
 - [x] Add a multi-stage Dockerfile and secret-safe build contexts.
 - [x] Add root Compose configuration for the Node web app and separate Java API.

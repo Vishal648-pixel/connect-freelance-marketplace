@@ -1,0 +1,79 @@
+name: Check and deploy CONNECT
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
+      - name: Install locked web dependencies
+        run: bun install --frozen-lockfile
+      - name: Test web application
+        run: bun run test --maxWorkers=2
+      - name: Test deployment safeguards
+        run: python3 -m unittest discover -s deployment/tests -v
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Verify Java API
+        run: mvn --batch-mode --file backend/pom.xml verify
+      - name: Verify Node production image
+        run: docker build --tag connect-web:ci .
+      - name: Verify Java production image
+        run: docker build --tag connect-api:ci ./backend
+
+  deploy:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production
+    concurrency:
+      group: connect-ec2-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy verified source to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          for name in EC2_HOST EC2_USER EC2_SSH_KEY EC2_KNOWN_HOSTS; do
+            test -n "${!name}" || { echo "Missing GitHub secret: $name"; exit 1; }
+          done
+          [[ "$EC2_HOST" =~ ^[a-zA-Z0-9.-]+$ ]] || exit 1
+          [[ "$EC2_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*$ ]] || exit 1
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$EC2_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+          trap 'rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"' EXIT
+          # Archive only tracked source. Runtime credentials stay on EC2.
+          git archive "$GITHUB_SHA" | ssh \
+            -i "$HOME/.ssh/deploy_key" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            "$EC2_USER@$EC2_HOST" \
+            "set -eu; mkdir -p \"\$HOME/connect-deploy/releases/$GITHUB_SHA\"; cd \"\$HOME/connect-deploy/releases/$GITHUB_SHA\"; tar -xf -; bash deployment/deploy-ec2.sh '$GITHUB_SHA'"
