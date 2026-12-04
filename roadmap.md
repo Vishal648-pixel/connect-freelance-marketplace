@@ -1,5 +1,10 @@
 # Deployment Phase 1
 
+## Dark mode and brand contrast
+- [x] Add a persistent dark/light toggle shared by all homepage account states.
+- [x] Make CONNECT high-contrast and heavier without resizing desktop navigation.
+- [x] Verify theme switching, reload and cross-page persistence, mobile login access, and no overflow at 320, 375, 1024 and 1452px; 12 navigation tests pass and preview builds successfully. Signed-in visual checks remain unavailable without an owner session.
+
 ## Shared header navigation
 - [x] Match the reference header’s full-width background, compact logo, bold spacing and outlined/charcoal buttons for all homepage account states.
 - [x] Verify updated header appearance and menus at 320, 375, 1024, 1069, 1412 and 1920px; navigation tests pass and preview builds successfully. Signed-in visual checks still require an owner-account session.

@@ -29,7 +29,7 @@ function Index() {
     <div className="relative min-h-screen overflow-hidden bg-hero text-foreground">
       <SiteHeader />
       <main className="relative mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
-        <h1 aria-label="Freelance" className="pointer-events-none select-none text-center font-display text-[12.8vw] font-black leading-[0.85] tracking-tight text-background xl:text-[11.4rem]">
+        <h1 aria-label="Freelance" className="pointer-events-none select-none text-center font-display text-[12.8vw] font-black leading-[0.85] tracking-tight text-background dark:text-foreground/15 xl:text-[11.4rem]">
           FREELANCE
         </h1>
 

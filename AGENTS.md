@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Use one root `next-themes` provider with the `dark` class and `connect-appearance` storage key; header toggles render theme-dependent state only after mounting, and homepage surfaces use dark semantic tokens; why: preserve appearance across navigation and reloads without hydration mismatches.
 - Keep shared header destinations in `account-experience.ts`, using Radix menus for About and desktop account links and an accordion in the mobile drawer; why: all account states share navigation without crowding the header or duplicating destinations.
 - Data, sign-in and resume storage use the owner's own Supabase project through `src/integrations/external-supabase/client.ts` (public URL + publishable key in code); never import `@/integrations/supabase/*` in app code; why: the owner chose not to use Lovable Cloud.
 - Schema for the owner's Supabase lives in `external-db/` (setup.sql + migrations) and is run by the owner in their SQL editor; keep it out of `supabase/migrations/`; why: that folder is applied to the managed backend, not the owner's project.

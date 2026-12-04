@@ -92,7 +92,7 @@
   --hero: oklch(0.74 0.025 235);
   --header: oklch(0.78 0.022 235);
   --header-foreground: oklch(0.2 0.006 260);
-  --header-brand: oklch(0.43 0.014 240);
+  --header-brand: var(--header-foreground);
   --header-action: oklch(0.18 0.006 260);
   --header-action-foreground: oklch(0.99 0 0);
   --glass: oklch(0.99 0 0 / 85%);
@@ -135,9 +135,11 @@
 
 .dark {
   color-scheme: dark;
+  --hero: oklch(0.22 0.02 235);
+  --glass: oklch(0.28 0.02 235 / 94%);
   --header: oklch(0.26 0.02 235);
   --header-foreground: oklch(0.96 0.005 235);
-  --header-brand: oklch(0.8 0.015 235);
+  --header-brand: var(--header-foreground);
   --header-action: oklch(0.94 0.005 235);
   --header-action-foreground: oklch(0.18 0.006 260);
   --background: oklch(0.129 0.042 264.695);

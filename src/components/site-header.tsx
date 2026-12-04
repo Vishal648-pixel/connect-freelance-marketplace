@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Menu } from "lucide-react";
+import { ChevronDown, Menu, Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/external-supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -12,7 +13,7 @@ import { aboutLinks, headerAccountLinks, infoLinks, marketplaceLinks } from "@/l
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-3 font-display text-xl font-bold max-[359px]:text-lg">
+    <span className="flex items-center gap-3 font-display text-xl font-black max-[359px]:gap-2 max-[359px]:text-lg">
       <span className="grid shrink-0 grid-cols-3 gap-[3px] text-header-foreground" aria-hidden>
         {Array.from({ length: 9 }).map((_, i) => (
           <span key={i} className="size-[7px] rounded-full bg-current" />
@@ -28,6 +29,10 @@ export function SiteHeader() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const darkMode = mounted && resolvedTheme === "dark";
   const name = (user?.user_metadata?.["full_name"] as string | undefined) ?? user?.email;
 
   async function signOut() {
@@ -55,7 +60,18 @@ export function SiteHeader() {
         </DropdownMenu>
         {infoLinks.map((link) => <Link key={link.p} to="/explore" search={{ p: link.p }} className="hover:opacity-70">{link.label}</Link>)}
       </nav>
-      <div className="flex shrink-0 items-center justify-self-end gap-2 sm:gap-3">
+      <div className="flex shrink-0 items-center justify-self-end gap-2 max-[359px]:gap-1 sm:gap-3">
+        <Button
+          variant="outline"
+          size="icon"
+          disabled={!mounted}
+          onClick={() => setTheme(darkMode ? "light" : "dark")}
+          aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+          title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+          className="shrink-0 rounded-full border-header-foreground/30 bg-transparent text-header-foreground shadow-none hover:bg-header-foreground/10 hover:text-header-foreground sm:size-[46px]"
+        >
+          {darkMode ? <Sun className="size-5" /> : <Moon className="size-5" />}
+        </Button>
         {user ? (
           <>
             <span className="hidden max-w-28 truncate text-sm font-medium sm:inline lg:hidden">Hi, {name}</span>
@@ -73,8 +89,8 @@ export function SiteHeader() {
           </>
         ) : (
           <>
-            <Button asChild variant="outline" className="h-10 rounded-full border-header-foreground bg-transparent px-4 text-sm font-semibold text-header-foreground shadow-none hover:bg-header-foreground/10 hover:text-header-foreground max-[359px]:hidden max-[389px]:px-3 sm:h-[46px] sm:px-7 sm:text-base"><Link to="/login">Log in</Link></Button>
-            <Button asChild className="h-10 rounded-full bg-header-action px-4 text-sm font-semibold text-header-action-foreground shadow-none hover:bg-header-action/90 max-[389px]:px-3 sm:h-[46px] sm:px-7 sm:text-base"><Link to="/register">Join us</Link></Button>
+            <Button asChild variant="outline" className="h-10 rounded-full border-header-foreground bg-transparent px-4 text-sm font-semibold text-header-foreground shadow-none hover:bg-header-foreground/10 hover:text-header-foreground max-[479px]:hidden sm:h-[46px] sm:px-7 sm:text-base"><Link to="/login">Log in</Link></Button>
+            <Button asChild className="h-10 rounded-full bg-header-action px-4 text-sm font-semibold text-header-action-foreground shadow-none hover:bg-header-action/90 max-[389px]:px-3 max-[359px]:px-2 sm:h-[46px] sm:px-7 sm:text-base"><Link to="/register">Join us</Link></Button>
           </>
         )}
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -105,7 +121,7 @@ export function SiteHeader() {
               {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-accent" activeProps={{ className: "bg-accent font-bold" }}>{link.label}</Link>)}
             </nav>
             {!user && (
-              <div className="mt-auto p-4 min-[360px]:hidden">
+              <div className="mt-auto p-4 min-[480px]:hidden">
                 <Button asChild variant="outline" className="w-full rounded-full"><Link to="/login" onClick={() => setMenuOpen(false)}>Log in</Link></Button>
               </div>
             )}
