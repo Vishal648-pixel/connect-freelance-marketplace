@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountHome, accountLinks, infoLinks, isAccountType, matchesWorkView } from "@/lib/account-experience";
+import { aboutLinks, accountHome, accountLinks, headerAccountLinks, infoLinks, isAccountType, marketplaceLinks, matchesWorkView } from "@/lib/account-experience";
 describe("Account experiences", () => {
   it("opens Find Work for freelancers", () => expect(accountHome("freelancer")).toBe("/jobs"));
   it("opens Responses for the hiring account", () => expect(accountHome("employee")).toBe("/responses"));
@@ -29,8 +29,18 @@ describe("Account experiences", () => {
     expect(matchesWorkView({ ...job, status: "open", freelancer_id: null }, [], "worker", "active")).toBe(false);
     expect(matchesWorkView(job, [], "other-worker", "active")).toBe(false);
   });
-  it("shows About, Blog and FAQ to everyone", () => {
-    expect(infoLinks.map((l) => l.label)).toEqual(["About", "Blog", "FAQ"]);
-    expect(infoLinks.map((l) => l.p)).toEqual(["/about", "/blog", "/faq"]);
+  it("provides shared marketplace and information destinations", () => {
+    expect(marketplaceLinks.map((l) => l.to)).toEqual(["/freelancers", "/jobs"]);
+    expect(infoLinks.map((l) => l.p)).toEqual(["/solutions", "/blog"]);
+    expect(aboutLinks.map((l) => l.p)).toEqual(["/about", "/process", "/testimonials", "/faq", "/book", "/pricing", "/services", "/contact"]);
+  });
+  it("does not expose account-specific destinations to visitors", () => {
+    expect(headerAccountLinks(null)).toEqual([]);
+  });
+  it("preserves freelancer destinations without duplicating shared work links", () => {
+    expect(headerAccountLinks("freelancer").map((l) => l.to)).toEqual(["/applications", "/active-projects"]);
+  });
+  it("preserves employee destinations without duplicating shared freelancer links", () => {
+    expect(headerAccountLinks("employee").map((l) => l.to)).toEqual(["/post-job", "/responses", "/my-jobs"]);
   });
 });

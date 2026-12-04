@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Keep shared header destinations in `account-experience.ts`, using Radix menus for About and desktop account links and an accordion in the mobile drawer; why: all account states share navigation without crowding the header or duplicating destinations.
 - Data, sign-in and resume storage use the owner's own Supabase project through `src/integrations/external-supabase/client.ts` (public URL + publishable key in code); never import `@/integrations/supabase/*` in app code; why: the owner chose not to use Lovable Cloud.
 - Schema for the owner's Supabase lives in `external-db/` (setup.sql + migrations) and is run by the owner in their SQL editor; keep it out of `supabase/migrations/`; why: that folder is applied to the managed backend, not the owner's project.
 - Home (/), /login, /register, /reset-password, /jobs, /freelancers, /post-job, /responses, /applications, /active-projects, /my-jobs are native routes; other CONNECT pages open through /explore?p=<path>, which iframes the prebuilt public/connect.html; why: the original upload only had build output for those pages.

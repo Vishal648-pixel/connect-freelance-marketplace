@@ -1,5 +1,10 @@
 # Deployment Phase 1
 
+## Shared header navigation
+- [x] Replace standalone About/Blog/FAQ with screenshot navigation for visitors and both account types.
+- [x] Preserve role-specific destinations and add an expandable mobile About menu.
+- [x] Verify navigation tests (12 passed) and About/FAQ/Solutions interactions at 320, 375, 1069 and 1412px with no overflow; live signed-in sessions were not available for visual checks.
+
 ## GitHub Actions CI/CD
 - [x] Add web tests, Java verification, and Docker build checks for pull requests and main.
 - [x] Add serialized, host-verified EC2 deployments with health checks and image rollback.

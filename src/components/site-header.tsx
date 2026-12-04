@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Menu } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/external-supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { accountLinks, infoLinks } from "@/lib/account-experience";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { aboutLinks, headerAccountLinks, infoLinks, marketplaceLinks } from "@/lib/account-experience";
 
 export function Logo() {
   return (
@@ -35,19 +37,37 @@ export function SiteHeader() {
     navigate({ to: "/login", replace: true });
   }
 
-  const links = user && accountType ? accountLinks(accountType) : [];
+  const links = headerAccountLinks(user ? accountType : null);
 
   return (
     <header className="relative z-20 mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5 lg:flex lg:justify-between lg:px-10">
       <Link to="/" aria-label="CONNECT home" className="min-w-0 justify-self-start"><Logo /></Link>
-      <nav aria-label="Main navigation" className="hidden items-center gap-4 text-sm font-semibold lg:flex xl:gap-8 xl:text-lg">
-        {links.map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>)}
+      <nav aria-label="Main navigation" className="hidden items-center gap-4 whitespace-nowrap text-sm font-semibold lg:flex xl:gap-8 xl:text-lg">
+        {marketplaceLinks.map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>)}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-auto gap-1 p-0 text-sm font-semibold hover:bg-transparent hover:opacity-70 xl:text-lg">About <ChevronDown /></Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="min-w-48">
+            {aboutLinks.map((link) => <DropdownMenuItem key={link.p} asChild><Link to="/explore" search={{ p: link.p }}>{link.label}</Link></DropdownMenuItem>)}
+          </DropdownMenuContent>
+        </DropdownMenu>
         {infoLinks.map((link) => <Link key={link.p} to="/explore" search={{ p: link.p }} className="hover:opacity-70">{link.label}</Link>)}
       </nav>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         {user ? (
           <>
-            <span className="hidden max-w-40 truncate text-sm font-medium sm:inline">Hi, {name}</span>
+            <span className="hidden max-w-40 truncate text-sm font-medium sm:inline lg:hidden 2xl:inline">Hi, {name}</span>
+            {links.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="hidden lg:inline-flex">{accountType === "freelancer" ? "My work" : "My jobs"} <ChevronDown /></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-48">
+                  {links.map((link) => <DropdownMenuItem key={link.to} asChild><Link to={link.to}>{link.label}</Link></DropdownMenuItem>)}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             <Button onClick={signOut} className="hidden lg:inline-flex">Log out</Button>
           </>
         ) : (
@@ -60,18 +80,28 @@ export function SiteHeader() {
           <SheetTrigger asChild>
             <Button variant="outline" size="icon" className="shrink-0 rounded-full lg:hidden" aria-label="Open menu"><Menu className="size-5" /></Button>
           </SheetTrigger>
-          <SheetContent side="right" className="flex w-[82vw] max-w-xs flex-col">
+          <SheetContent side="right" className="flex w-[82vw] max-w-xs flex-col overflow-y-auto">
             <SheetHeader className="text-left">
               <SheetTitle>Menu</SheetTitle>
               <SheetDescription className="truncate">{user ? `Hi, ${name}` : "Browse CONNECT"}</SheetDescription>
             </SheetHeader>
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-4 text-base font-medium">
-              {links.map((link) => (
+              {marketplaceLinks.map((link) => (
                 <Link key={link.to} to={link.to} onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-accent" activeProps={{ className: "bg-accent font-bold" }}>{link.label}</Link>
               ))}
+              <Accordion type="single" collapsible>
+                <AccordionItem value="about" className="border-0">
+                  <AccordionTrigger className="rounded-md px-3 py-3 text-base hover:bg-accent hover:no-underline">About</AccordionTrigger>
+                  <AccordionContent className="flex flex-col pl-3">
+                    {aboutLinks.map((link) => <Link key={link.p} to="/explore" search={{ p: link.p }} onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-accent">{link.label}</Link>)}
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
               {infoLinks.map((link) => (
                 <Link key={link.p} to="/explore" search={{ p: link.p }} onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-accent">{link.label}</Link>
               ))}
+              {links.length > 0 && <div className="my-2 border-t" />}
+              {links.map((link) => <Link key={link.to} to={link.to} onClick={() => setMenuOpen(false)} className="rounded-md px-3 py-3 hover:bg-accent" activeProps={{ className: "bg-accent font-bold" }}>{link.label}</Link>)}
             </nav>
             {!user && (
               <div className="mt-auto p-4 min-[360px]:hidden">
