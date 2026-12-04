@@ -40,6 +40,11 @@
   --color-leaf: var(--leaf);
   --color-leaf-foreground: var(--leaf-foreground);
   --color-star: var(--star);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --color-header-brand: var(--header-brand);
+  --color-header-action: var(--header-action);
+  --color-header-action-foreground: var(--header-action-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -85,6 +90,11 @@
 :root {
   --radius: 0.625rem;
   --hero: oklch(0.74 0.025 235);
+  --header: oklch(0.78 0.022 235);
+  --header-foreground: oklch(0.2 0.006 260);
+  --header-brand: oklch(0.43 0.014 240);
+  --header-action: oklch(0.18 0.006 260);
+  --header-action-foreground: oklch(0.99 0 0);
   --glass: oklch(0.99 0 0 / 85%);
   --leaf: oklch(0.55 0.15 145);
   --leaf-foreground: oklch(0.99 0 0);
@@ -125,6 +135,11 @@
 
 .dark {
   color-scheme: dark;
+  --header: oklch(0.26 0.02 235);
+  --header-foreground: oklch(0.96 0.005 235);
+  --header-brand: oklch(0.8 0.015 235);
+  --header-action: oklch(0.94 0.005 235);
+  --header-action-foreground: oklch(0.18 0.006 260);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);

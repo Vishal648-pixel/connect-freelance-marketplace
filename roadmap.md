@@ -1,6 +1,8 @@
 # Deployment Phase 1
 
 ## Shared header navigation
+- [x] Match the reference header’s full-width background, compact logo, bold spacing and outlined/charcoal buttons for all homepage account states.
+- [x] Verify updated header appearance and menus at 320, 375, 1024, 1069, 1412 and 1920px; navigation tests pass and preview builds successfully. Signed-in visual checks still require an owner-account session.
 - [x] Replace standalone About/Blog/FAQ with screenshot navigation for visitors and both account types.
 - [x] Preserve role-specific destinations and add an expandable mobile About menu.
 - [x] Verify navigation tests (12 passed) and About/FAQ/Solutions interactions at 320, 375, 1069 and 1412px with no overflow; live signed-in sessions were not available for visual checks.
