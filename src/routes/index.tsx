@@ -2,6 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Briefcase, ClipboardCheck, Code, Database, DollarSign, Megaphone, Mic, Palette, PenTool, Search, ShieldCheck, Smartphone, Star, Users, Wallet } from "lucide-react";
 import { useState } from "react";
 import { SiteHeader } from "@/components/site-header";
+import { useAuth } from "@/hooks/use-auth";
+import { showJobPosting } from "@/lib/account-experience";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,7 +31,7 @@ function Index() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-hero text-foreground">
       <SiteHeader />
-      <main className="relative mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
+      <main className="relative mx-auto max-w-[1400px] px-6 pb-16 pt-6 lg:px-10">
         <h1 aria-label="Freelance" className="pointer-events-none select-none text-center font-display text-[12.8vw] font-black leading-[0.85] tracking-tight text-background dark:text-foreground/15 xl:text-[11.4rem]">
           FREELANCE
         </h1>
@@ -144,6 +147,8 @@ const reviews = [
 ];
 
 function HomeSections() {
+  const { user, accountType } = useAuth();
+  const showPostJob = showJobPosting(user ? accountType : null);
   return (
     <>
       <section className="bg-background py-20">
@@ -264,7 +269,7 @@ function HomeSections() {
           <p className="mt-3 opacity-80">Join thousands of businesses and freelancers already on CONNECT.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link to="/register" className="rounded-full bg-background px-8 py-3 font-semibold text-foreground">Get started</Link>
-            <Link to="/post-job" className="rounded-full border border-background/60 px-8 py-3 font-semibold">Post a job</Link>
+            {showPostJob && <Button asChild variant="outline" className="h-auto rounded-full border-background/60 bg-transparent px-8 py-3 font-semibold text-background hover:bg-background/10 hover:text-background"><Link to="/post-job">Post a job</Link></Button>}
           </div>
         </div>
       </section>

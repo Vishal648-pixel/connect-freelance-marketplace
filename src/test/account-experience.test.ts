@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { aboutLinks, accountHome, accountLinks, headerAccountLinks, infoLinks, isAccountType, marketplaceLinks, matchesWorkView } from "@/lib/account-experience";
+import { aboutLinks, accountHome, accountLinks, headerAccountLinks, infoLinks, isAccountType, marketplaceLinks, matchesWorkView, showJobPosting } from "@/lib/account-experience";
 describe("Account experiences", () => {
+  it("hides job-posting options from freelancers", () => expect(showJobPosting("freelancer")).toBe(false));
+  it("shows job-posting options to employers", () => expect(showJobPosting("employee")).toBe(true));
+  it("hides job-posting options before login or while the account is unknown", () => expect(showJobPosting(null)).toBe(false));
   it("opens Find Work for freelancers", () => expect(accountHome("freelancer")).toBe("/jobs"));
   it("opens Responses for the hiring account", () => expect(accountHome("employee")).toBe("/responses"));
   it("shows freelancer work links instead of hiring links", () => {

@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Menu, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
+import { ChevronDown, Menu } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/external-supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -29,10 +28,6 @@ export function SiteHeader() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const darkMode = mounted && resolvedTheme === "dark";
   const name = (user?.user_metadata?.["full_name"] as string | undefined) ?? user?.email;
 
   async function signOut() {
@@ -61,17 +56,6 @@ export function SiteHeader() {
         {infoLinks.map((link) => <Link key={link.p} to="/explore" search={{ p: link.p }} className="hover:opacity-70">{link.label}</Link>)}
       </nav>
       <div className="flex shrink-0 items-center justify-self-end gap-2 max-[359px]:gap-1 sm:gap-3">
-        <Button
-          variant="outline"
-          size="icon"
-          disabled={!mounted}
-          onClick={() => setTheme(darkMode ? "light" : "dark")}
-          aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-          title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-          className="shrink-0 rounded-full border-header-foreground/30 bg-transparent text-header-foreground shadow-none hover:bg-header-foreground/10 hover:text-header-foreground sm:size-[46px]"
-        >
-          {darkMode ? <Sun className="size-5" /> : <Moon className="size-5" />}
-        </Button>
         {user ? (
           <>
             <span className="hidden max-w-28 truncate text-sm font-medium sm:inline lg:hidden">Hi, {name}</span>

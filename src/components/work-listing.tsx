@@ -12,7 +12,7 @@ import { canApply } from "@/lib/job-workflow";
 import { sampleJobsFor } from "@/lib/sample-jobs";
 import { isSetupMissing } from "@/lib/account-queries";
 
-import { matchesWorkView, type WorkView } from "@/lib/account-experience";
+import { matchesWorkView, showJobPosting, type WorkView } from "@/lib/account-experience";
 
 export function WorkListing({ view = "available" }: { view?: WorkView }) {
   const { user, ready, accountType } = useAuth();
@@ -37,8 +37,8 @@ export function WorkListing({ view = "available" }: { view?: WorkView }) {
   return <div className="min-h-screen bg-hero text-foreground">
     <SiteHeader />
     <main className="mx-auto max-w-[1400px] px-6 pb-20 lg:px-10">
-      <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-4xl font-extrabold sm:text-5xl">{title}</h1><p className="mt-2 text-foreground/75">{subtitle}</p></div>{accountType === "employee" && view === "posted" && <Button asChild><Link to="/post-job">Post a job</Link></Button>}</div>
-      {ready && !user ? <p className="mt-10">Please <Link to="/login" className="font-semibold underline">log in</Link> to see open jobs.</p> : (!ready || jobQuery.isPending || requestQuery.isPending) && samples.length === 0 ? <p className="mt-10">Loading jobs…</p> : loadFailed && samples.length === 0 ? <div role="alert" className="mt-10 space-y-3"><p>{isSetupMissing(jobQuery.error ?? requestQuery.error) ? "Jobs aren't set up yet. Please check back soon." : "Couldn't load jobs or applications."}</p><Button variant="outline" onClick={() => { jobQuery.refetch(); requestQuery.refetch(); }}>Try again</Button></div> : jobs.length === 0 && samples.length === 0 ? <div className="mt-10 space-y-4"><p>{view === "applications" ? "You haven’t applied to any jobs yet." : view === "active" ? "No active projects yet." : view === "posted" ? "You haven’t posted any jobs yet." : "No open jobs right now."}</p>{view === "posted" ? <Button asChild><Link to="/post-job">Post a job</Link></Button> : view !== "available" ? <Button asChild variant="outline"><Link to="/jobs">Find work</Link></Button> : null}</div> : <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-4xl font-extrabold sm:text-5xl">{title}</h1><p className="mt-2 text-foreground/75">{subtitle}</p></div>{showJobPosting(user ? accountType : null) && view === "posted" && <Button asChild><Link to="/post-job">Post a job</Link></Button>}</div>
+      {ready && !user ? <p className="mt-10">Please <Link to="/login" className="font-semibold underline">log in</Link> to see open jobs.</p> : (!ready || jobQuery.isPending || requestQuery.isPending) && samples.length === 0 ? <p className="mt-10">Loading jobs…</p> : loadFailed && samples.length === 0 ? <div role="alert" className="mt-10 space-y-3"><p>{isSetupMissing(jobQuery.error ?? requestQuery.error) ? "Jobs aren't set up yet. Please check back soon." : "Couldn't load jobs or applications."}</p><Button variant="outline" onClick={() => { jobQuery.refetch(); requestQuery.refetch(); }}>Try again</Button></div> : jobs.length === 0 && samples.length === 0 ? <div className="mt-10 space-y-4"><p>{view === "applications" ? "You haven’t applied to any jobs yet." : view === "active" ? "No active projects yet." : view === "posted" ? "You haven’t posted any jobs yet." : "No open jobs right now."}</p>{view === "posted" && showJobPosting(user ? accountType : null) ? <Button asChild><Link to="/post-job">Post a job</Link></Button> : view !== "available" ? <Button asChild variant="outline"><Link to="/jobs">Find work</Link></Button> : null}</div> : <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {jobs.map((j) => {
           const mine = user?.id === j.client_id;
           const takenByMe = user?.id === j.freelancer_id;

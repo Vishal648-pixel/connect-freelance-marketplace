@@ -3,6 +3,10 @@ export type WorkView = "available" | "applications" | "active" | "posted";
 export function isAccountType(value: unknown): value is AccountType {
   return value === "freelancer" || value === "employee";
 }
+/** Presentation only: database authorization remains unchanged. */
+export function showJobPosting(type: AccountType | null) {
+  return type === "employee";
+}
 export function accountHome(type: AccountType) {
   return type === "freelancer" ? "/jobs" : "/responses";
 }

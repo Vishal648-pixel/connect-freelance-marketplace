@@ -12,6 +12,7 @@ import { jobsOptions, requestsOptions } from "@/lib/job-queries";
 import { isSetupMissing } from "@/lib/account-queries";
 import { canReview, RESUME_BUCKET } from "@/lib/job-workflow";
 import { getResumeLink } from "@/lib/resumes.functions";
+import { showJobPosting } from "@/lib/account-experience";
 
 export const Route = createFileRoute("/responses")({
   head: () => ({ meta: [
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/responses")({
   component: Responses,
 });
 function Responses() {
-  const { user, ready } = useAuth();
+  const { user, ready, accountType } = useAuth();
   const qc = useQueryClient();
   const jobs = useQuery(jobsOptions(user?.id));
   const requests = useQuery(requestsOptions(user?.id));
@@ -68,7 +69,7 @@ function Responses() {
   return <div className="min-h-screen bg-hero text-foreground">
     <SiteHeader />
     <main className="mx-auto max-w-[1400px] px-6 pb-20 lg:px-10">
-      <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-4xl font-extrabold sm:text-5xl">Responses</h1><p className="mt-2 text-muted-foreground">Applications for your posted work</p></div><Button asChild><Link to="/post-job">Post a job</Link></Button></div>
+      <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="font-display text-4xl font-extrabold sm:text-5xl">Responses</h1><p className="mt-2 text-muted-foreground">Applications for your posted work</p></div>{showJobPosting(user ? accountType : null) && <Button asChild><Link to="/post-job">Post a job</Link></Button>}</div>
       {!ready ? <p className="mt-10">Loading…</p> : !user ? <p className="mt-10">Please <Link to="/login" className="font-semibold underline">log in</Link> to review responses.</p> : jobs.isPending || requests.isPending ? <p className="mt-10">Loading responses…</p> : jobs.error || requests.error ? <div role="alert" className="mt-10 space-y-3"><p>{isSetupMissing(jobs.error ?? requests.error) ? "Jobs aren't set up yet. Please check back soon." : "Couldn't load responses."}</p><Button variant="outline" onClick={() => { jobs.refetch(); requests.refetch(); }}>Try again</Button></div> : <>
         <label className="mt-8 flex items-center gap-3 text-sm font-medium">Status<select aria-label="Response status" value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-md border border-input bg-background px-3 py-2"><option value="all">All responses</option><option value="pending">Pending</option><option value="accepted">Selected</option><option value="declined">Rejected</option></select></label>
         {applications.length === 0 ? <div className="py-16 text-center"><Inbox className="mx-auto size-10 text-muted-foreground" /><h2 className="mt-4 text-xl font-semibold">No {filter === "all" ? "" : filter === "accepted" ? "selected " : filter === "declined" ? "rejected " : "pending "}responses yet</h2></div> : <div className="mt-6 grid gap-5 md:grid-cols-2">

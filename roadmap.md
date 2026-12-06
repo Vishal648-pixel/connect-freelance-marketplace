@@ -1,5 +1,10 @@
 # Deployment Phase 1
 
+## Homepage corrections
+- [x] Show job-posting options only for signed-in employers across homepage and work pages.
+- [x] Remove the shared dark-mode button and add a small gap below the homepage header.
+- [x] Verify account visibility rules (52 tests pass) and signed-out desktop/mobile appearance at 320, 375 and 1303px with a 24px heading gap and no overflow; live signed-in checks require an external account session.
+
 ## Dark mode and brand contrast
 - [x] Add a persistent dark/light toggle shared by all homepage account states.
 - [x] Make CONNECT high-contrast and heavier without resizing desktop navigation.
