@@ -128,7 +128,7 @@ nano .env.ec2.local
 ```
 
 ```env
-MONGODB_URI="mongodb+srv://USER:PASSWORD@connect.znypf5n.mongodb.net/?retryWrites=true&w=majority"
+MONGODB_URI="mongodb+srv://USER:PASSWORD@YOUR-CLUSTER.mongodb.net/?retryWrites=true&w=majority"
 MONGODB_DB=connect_db
 ```
 
