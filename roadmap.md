@@ -1,4 +1,9 @@
-# Deployment Phase 1
+## MongoDB for app data
+- [x] Move jobs, applications and account types from the old database to MongoDB behind signed-in server functions; sign-in stays as is. MongoDB starts empty (owner's choice).
+- [x] Leave S3 resume storage untouched (owner request); only the application lookup before a resume link moved to MongoDB.
+- [x] Add MONGODB_URI to Compose and the EC2 settings template; document the EC2 step.
+- [x] Test the posting, applying, accepting and rejecting rules against a real MongoDB engine (12 tests; 64 total pass).
+- [ ] Owner: add MONGODB_URI to `.env.ec2.local` on EC2, allow the EC2 address in Atlas Network Access, then rebuild the web container. Not yet tried against the live Atlas cluster or with a signed-in account.
 
 ## Homepage corrections
 - [x] Show job-posting options only for signed-in employers across homepage and work pages.

@@ -1,4 +1,7 @@
-# Database setup for your own Supabase project
+# Retired: old SQL database setup
+
+Jobs, applications and account types now live in MongoDB (see `deployment/EC2.md`).
+This folder is kept for reference only; sign-in still uses the same project.
 
 CONNECT talks directly to your Supabase project (URL and publishable key in
 `src/integrations/external-supabase/client.ts`). Run `setup.sql` once in your

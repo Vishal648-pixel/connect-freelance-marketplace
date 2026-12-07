@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/external-supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { deleteJob } from "@/lib/connect-data.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
@@ -26,11 +27,9 @@ export function WorkListing({ view = "available" }: { view?: WorkView }) {
   const samples = sampleJobsFor(view);
   const loadFailed = !!(jobQuery.error || requestQuery.error);
   const [applying, setApplying] = useState<{ id: string; title: string } | null>(null);
+  const removeJob = useServerFn(deleteJob);
   const remove = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("jobs").delete().eq("id", id);
-      if (error) throw error;
-    },
+    mutationFn: async (id: string) => { await removeJob({ data: { jobId: id } }); },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["jobs"] }); qc.invalidateQueries({ queryKey: ["job_requests"] }); },
     onError: (e: Error) => toast.error(e.message || "Couldn't delete this job."),
   });

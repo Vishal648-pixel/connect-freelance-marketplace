@@ -12,6 +12,7 @@ import { jobsOptions, requestsOptions } from "@/lib/job-queries";
 import { isSetupMissing } from "@/lib/account-queries";
 import { canReview, RESUME_BUCKET } from "@/lib/job-workflow";
 import { getResumeLink } from "@/lib/resumes.functions";
+import { reviewRequest } from "@/lib/connect-data.functions";
 import { showJobPosting } from "@/lib/account-experience";
 
 export const Route = createFileRoute("/responses")({
@@ -32,12 +33,12 @@ function Responses() {
   const [filter, setFilter] = useState("all");
   const [resumeBusy, setResumeBusy] = useState<string | null>(null);
   const resumeLink = useServerFn(getResumeLink);
+  const sendReview = useServerFn(reviewRequest);
   const ownJobs = (jobs.data ?? []).filter((j) => j.client_id === user?.id);
   const applications = (requests.data ?? []).filter((r) => ownJobs.some((j) => j.id === r.job_id) && (filter === "all" || r.status === filter));
   const review = useMutation({
     mutationFn: async ({ id, action }: { id: string; action: "select" | "reject" }) => {
-      const { error } = await supabase.rpc(action === "select" ? "accept_request" : "reject_request", { _request_id: id });
-      if (error) throw error;
+      await sendReview({ data: { requestId: id, action } });
       return action;
     },
     onSuccess: async (action) => {

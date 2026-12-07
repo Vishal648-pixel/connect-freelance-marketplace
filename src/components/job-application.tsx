@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { FileUp } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/external-supabase/client";
+import { applyToJob } from "@/lib/connect-data.functions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,6 +12,7 @@ import { uploadResume } from "@/lib/resumes.functions";
 export function JobApplication({ job, onClose }: { job: { id: string; title: string }; userId: string; onClose: () => void }) {
   const qc = useQueryClient();
   const upload = useServerFn(uploadResume);
+  const apply = useServerFn(applyToJob);
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,8 +27,7 @@ export function JobApplication({ job, onClose }: { job: { id: string; title: str
       const form = new FormData();
       form.append("file", file);
       const saved = await upload({ data: form });
-      const result = await supabase.rpc("apply_job", { _job_id: job.id, _resume_path: saved.path, _resume_name: saved.name, _message: message.trim() });
-      if (result.error) throw result.error;
+      await apply({ data: { jobId: job.id, resumePath: saved.path, resumeName: saved.name, message: message.trim() } });
       await qc.invalidateQueries({ queryKey: ["job_requests"] });
       toast.success("Application and resume sent to the client.");
       onClose();

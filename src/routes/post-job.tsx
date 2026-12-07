@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Briefcase, Building2, Clock, DollarSign, Tag } from "lucide-react";
-import { supabase } from "@/integrations/external-supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { postJob } from "@/lib/connect-data.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { AuthShell, LineField, leafButton } from "@/components/auth-shell";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ function PostJob() {
   const { user, ready } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const saveJob = useServerFn(postJob);
   const [f, setF] = useState({ title: "", company: "", category: "Web development", budget: "", budget_type: "Fixed", duration: "2 weeks", description: "", skills: "" });
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -42,13 +44,12 @@ function PostJob() {
     setErrorMessage(null);
     setBusy(true);
     try {
-    const { data, error } = await supabase.from("jobs").insert({
-      client_id: user.id, title: f.title.trim(), company: f.company.trim(), category: f.category,
-      budget: Number(f.budget), budget_type: f.budget_type, duration: f.duration.trim(), description: f.description.trim(),
+    const data = await saveJob({ data: {
+      title: f.title.trim(), company: f.company.trim(), category: f.category,
+      budget: Number(f.budget), budget_type: f.budget_type === "Hourly" ? "Hourly" : "Fixed", duration: f.duration.trim(), description: f.description.trim(),
       skills: f.skills.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 6),
-    }).select("id").single();
-    if (error) throw error;
-    if (!data) throw new Error("The job wasn't saved. Please try again.");
+    } });
+    if (!data?.id) throw new Error("The job wasn't saved. Please try again.");
     await qc.invalidateQueries({ queryKey: ["jobs"] });
     toast.success("Job posted — freelancers can now apply with their resume.");
     await navigate({ to: "/my-jobs" });

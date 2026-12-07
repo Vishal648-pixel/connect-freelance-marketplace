@@ -16,6 +16,8 @@ services:
       HOST: 0.0.0.0
       NITRO_PORT: "3000"
       NITRO_HOST: 0.0.0.0
+      MONGODB_URI: ${MONGODB_URI:?Set MONGODB_URI in .env.ec2.local}
+      MONGODB_DB: ${MONGODB_DB:-connect_db}
       AWS_REGION: ${AWS_REGION:-ap-south-1}
       AWS_S3_BUCKET: ${AWS_S3_BUCKET:?Set AWS_S3_BUCKET in .env.ec2.local}
       AWS_USE_EC2_ROLE: ${AWS_USE_EC2_ROLE:-true}

@@ -115,3 +115,29 @@ Phase 1 prepares the files only. Images still need to be built and pushed; EC2, 
 ## Validation performed
 
 Compose configuration was validated with non-secret test settings, including the port mappings, private Java binding, separate service credentials, private schema, persistent resume volume, and rejection of missing required settings. The existing rate-limit and resume-path tests passed (14 tests). A Docker engine is unavailable in this workspace, so the images have **not** been built or started here; run the build and health-check commands above before production use.
+## MongoDB Atlas for jobs, applications and account types
+
+The web app keeps jobs, applications and account types in MongoDB. Sign-in and S3 resume storage are unchanged.
+
+1. In Atlas → **Network Access**, allow your EC2 public address (for example `43.204.230.250/32`).
+2. On EC2, add the connection string to the private settings file with your real database password in place of `<db_password>` (URL-encode special characters such as `@` or `#`):
+
+```bash
+cd ~/connect-freelance-marketplace
+nano .env.ec2.local
+```
+
+```env
+MONGODB_URI="mongodb+srv://USER:PASSWORD@connect.znypf5n.mongodb.net/?retryWrites=true&w=majority"
+MONGODB_DB=connect_db
+```
+
+3. Rebuild and restart the web container:
+
+```bash
+git pull origin main
+docker compose --env-file .env.ec2.local up -d --build web
+docker compose --env-file .env.ec2.local logs --tail 50 web
+```
+
+Collections (`jobs`, `job_requests`, `user_roles`) and their indexes are created automatically on first use. Never commit the connection string.
