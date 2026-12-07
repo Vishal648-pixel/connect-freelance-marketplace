@@ -8,8 +8,23 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { fileURLToPath } from "node:url";
+
+const userlandPunycode = fileURLToPath(new URL("./node_modules/punycode/punycode.js", import.meta.url));
 
 export default defineConfig({
+  vite: {
+    plugins: [
+      {
+        // The MongoDB driver asks for the npm "punycode/" package (trailing slash). The hosted
+        // server build rewrites that request to a built-in stand-in path ending in "/", which
+        // doesn't exist, so both spellings are pointed at the real package.
+        name: "connect-userland-punycode",
+        enforce: "pre",
+        resolveId: (source: string) => (source === "punycode/" || /unenv[\\/].*punycode\.mjs[\\/]$/.test(source) ? userlandPunycode : null),
+      },
+    ],
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
