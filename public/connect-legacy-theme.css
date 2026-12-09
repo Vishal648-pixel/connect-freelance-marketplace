@@ -1,0 +1,167 @@
+/* Palette-only overrides for the original prebuilt site. Layout and media are unchanged. */
+:root, [data-theme=dark] {
+  --bg: var(--background); --bg-soft: var(--background); --feather: var(--background);
+  --ink: var(--foreground); --muted: var(--muted-foreground);
+  --card-solid: var(--card); --line: var(--border); --accent: var(--coral);
+  --teal: var(--primary); --nav-bg: var(--header);
+  --footer-bg: var(--primary); --footer-text: var(--primary-foreground);
+  --shadow: var(--shadow-xl);
+}
+.skip-link{color:var(--background)}
+.skip-link:focus{color:var(--background)}
+.btn-dark{color:var(--background)}
+[data-theme=dark] .btn-dark{background:var(--background);color:var(--foreground)}
+.btn-light{background:var(--background);color:var(--foreground)}
+.btn-outline-light{border-color:var(--background);color:var(--background)}
+.chip{background:color-mix(in oklab, var(--background) 60.00%, transparent);border:1px solid color-mix(in oklab, var(--background) 50.00%, transparent)}
+[data-theme=dark] .chip{background:color-mix(in oklab, var(--background) 10.20%, transparent);border-color:color-mix(in oklab, var(--background) 16.08%, transparent)}
+.chip:hover{background:var(--background)}
+[data-theme=dark] .chip:hover{background:color-mix(in oklab, var(--background) 21.96%, transparent)}
+.chip-static:hover{background:color-mix(in oklab, var(--background) 60.00%, transparent)}
+.logo-light .logo-word{color:var(--background)}
+.logo-light .logo-mark i{background:var(--background)}
+.drop-menu a:hover{background:color-mix(in oklab, var(--muted-foreground) 14.12%, transparent)}
+.avatar{color:var(--background)}
+.teal-icon{color:var(--background)}
+.success-box{background:color-mix(in oklab, var(--leaf) 14.12%, transparent);border:1px solid color-mix(in oklab, var(--leaf) 40.00%, transparent)}
+.error-box{background:color-mix(in oklab, var(--destructive) 12.16%, transparent);border:1px solid color-mix(in oklab, var(--destructive) 45.00%, transparent)}
+.field-err{color:var(--destructive)}
+[data-theme=dark] .field-err{color:var(--coral)}
+.thumb{color:var(--background)}
+.save-btn.saved{color:var(--destructive)}
+.avail{color:var(--leaf)}
+[data-theme=dark] .avail{color:var(--leaf)}
+.step-num{color:var(--background)}
+[data-theme=dark] .step-num{background:var(--background);color:var(--foreground)}
+.cta{color:var(--background)}
+[data-theme=dark] .cta{background:var(--background);color:var(--foreground)}
+[data-theme=dark] .cta .btn-outline-light{border-color:var(--foreground);color:var(--foreground)}
+input,select,textarea{background:var(--background)}
+[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea{background:var(--foreground)}
+.type-opt.on{background:color-mix(in oklab, var(--muted-foreground) 10.20%, transparent)}
+.billing-toggle button.on{color:var(--background)}
+[data-theme=dark] .billing-toggle button.on{background:var(--background);color:var(--foreground)}
+.pop-badge{color:var(--background)}
+.social-row a{color:var(--background)}
+.footer-col h4{color:var(--background)}
+.nl-row input{background:var(--foreground);border-color:color-mix(in oklab, var(--background) 20.00%, transparent);color:var(--background)}
+.footer-bottom{border-top:1px solid color-mix(in oklab, var(--background) 14.00%, transparent)}
+.footer-bottom a{color:var(--background)}
+.toast{color:var(--background)}
+[data-theme=dark] .toast{background:var(--background);color:var(--foreground)}
+.blog-thumb{color:var(--background)}
+.book-embed iframe{background:var(--background)}
+.admin-nav-link:hover{background:color-mix(in oklab, var(--muted-foreground) 12.94%, transparent)}
+.admin-nav-link.active{color:var(--background)}
+[data-theme=dark] .admin-nav-link.active{background:var(--background);color:var(--foreground)}
+.btn-danger{background:var(--destructive);color:var(--background)}
+.btn-danger:hover{background:var(--destructive)}
+.pill-toggle.on{background:var(--leaf);border-color:var(--leaf);color:var(--background)}
+.status-pill{background:color-mix(in oklab, var(--muted-foreground) 18.04%, transparent)}
+.status-new{color:var(--background)}
+.status-read{background:color-mix(in oklab, var(--foreground) 25.10%, transparent)}
+.status-replied{background:color-mix(in oklab, var(--leaf) 25.10%, transparent)}
+.modal-backdrop{background:color-mix(in oklab, var(--foreground) 54.90%, transparent)}
+.inbox-item:hover{background:color-mix(in oklab, var(--muted-foreground) 10.20%, transparent)}
+.inbox-item.active{background:color-mix(in oklab, var(--muted-foreground) 16.08%, transparent)}
+.inbox-message{background:color-mix(in oklab, var(--muted-foreground) 7.84%, transparent)}
+.hero-word{color:var(--background)}
+.search-pill{background:var(--background);box-shadow:0 14px 34px color-mix(in oklab, var(--foreground) 18.04%, transparent)}
+[data-theme=dark] .search-pill{background:var(--background)}
+.search-pill .search-icon{color:var(--foreground)}
+.search-pill input{color:var(--foreground)}
+.mic-btn{background:var(--background);color:var(--foreground)}
+.mic-btn.listening{background:var(--background)}
+.search-go{background:var(--foreground);color:var(--background)}
+.hero-para{color:var(--foreground)}
+[data-theme=dark] .hero-para{color:var(--secondary)}
+.trusted-card{background:color-mix(in oklab, var(--background) 94.12%, transparent);box-shadow:0 18px 40px color-mix(in oklab, var(--foreground) 16.86%, transparent);color:var(--foreground)}
+[data-theme=dark] .trusted-card{background:color-mix(in oklab, var(--background) 96.08%, transparent)}
+.avatar-stack .avatar{border:2.5px solid var(--background)}
+.trusted-count span{color:var(--muted-foreground)}
+.hero-media-tint{background:linear-gradient(to right,var(--feather) 0%,transparent 20%),linear-gradient(to top,var(--feather) 0%,transparent 15%),linear-gradient(to bottom,var(--feather) 0%,transparent 7%),linear-gradient(0deg,color-mix(in oklab, var(--secondary) 21.96%, transparent),color-mix(in oklab, var(--secondary) 21.96%, transparent))}
+[data-theme=dark] .hero-media-tint{background:linear-gradient(to right,var(--feather) 0%,transparent 20%),linear-gradient(to top,var(--feather) 0%,transparent 15%),linear-gradient(to bottom,var(--feather) 0%,transparent 14%),linear-gradient(0deg,color-mix(in oklab, var(--foreground) 34.12%, transparent),color-mix(in oklab, var(--foreground) 34.12%, transparent))}
+.rotating-badge{background:color-mix(in oklab, var(--background) 87.84%, transparent);box-shadow:0 12px 30px color-mix(in oklab, var(--foreground) 14.12%, transparent)}
+.badge-spin text{fill:var(--foreground)}
+.badge-center i{background:var(--muted-foreground)}
+.floating-card{background:color-mix(in oklab, var(--background) 92.94%, transparent);box-shadow:0 20px 44px color-mix(in oklab, var(--foreground) 21.96%, transparent);color:var(--foreground)}
+.fc-role{color:var(--muted-foreground)}
+.floating-card hr{border-top:1.5px solid color-mix(in oklab, var(--foreground) 10.00%, transparent)}
+.fc-row .teal-icon{background:var(--foreground)}
+.fc-link{color:var(--foreground)}
+.hero-sparkle{color:var(--background)}
+.auth-bg{background:var(--muted-foreground)}
+.auth-brand .logo{text-shadow:0 1px 10px color-mix(in oklab, var(--foreground) 45.00%, transparent)}
+.auth-card{color:var(--foreground);background:linear-gradient(160deg,color-mix(in oklab, var(--background) 61.96%, transparent),color-mix(in oklab, var(--background) 41.96%, transparent));border:1px solid color-mix(in oklab, var(--background) 65.00%, transparent);box-shadow:0 24px 60px color-mix(in oklab, var(--foreground) 45.10%, transparent),inset 0 1px color-mix(in oklab, var(--background) 70.20%, transparent)}
+.auth-close{background:var(--foreground);color:var(--background);box-shadow:0 6px 16px color-mix(in oklab, var(--foreground) 40.00%, transparent)}
+.auth-close:hover{background:var(--foreground)}
+.auth-title{color:var(--foreground)}
+.auth-field label{color:var(--foreground)}
+.auth-card .auth-input-wrap input,[data-theme=dark] .auth-card .auth-input-wrap input{border-bottom:1.5px solid color-mix(in oklab, var(--foreground) 55.00%, transparent);color:var(--foreground)}
+.auth-card .auth-input-wrap input::placeholder{color:color-mix(in oklab, var(--foreground) 50.20%, transparent)}
+.auth-card .auth-input-wrap input:focus{border-bottom:2px solid var(--foreground);background:color-mix(in oklab, var(--background) 21.96%, transparent)}
+.auth-field-icon{color:var(--foreground)}
+.auth-field .field-err{color:var(--destructive)}
+.auth-remember{color:var(--foreground)}
+.auth-card .auth-remember input{accent-color:var(--foreground)}
+.auth-forgot{color:var(--foreground)}
+.auth-submit{background:var(--foreground);color:var(--background);box-shadow:0 10px 22px color-mix(in oklab, var(--foreground) 30.20%, transparent)}
+.auth-submit:hover:not(:disabled){background:var(--foreground)}
+.auth-alt{color:var(--foreground)}
+.auth-alt a{color:var(--foreground)}
+.auth-card .error-box{background:color-mix(in oklab, var(--destructive) 12.94%, transparent);border:1px solid color-mix(in oklab, var(--destructive) 50.00%, transparent);color:var(--destructive)}
+.auth-card .success-box{background:color-mix(in oklab, var(--leaf) 14.90%, transparent);border:1px solid color-mix(in oklab, var(--leaf) 45.00%, transparent);color:var(--foreground)}
+.auth-note{color:color-mix(in oklab, var(--foreground) 78.04%, transparent)}
+.auth-screen--leaves .auth-bg{background:var(--foreground)}
+.auth-card--leaves{color:var(--background);background:linear-gradient(165deg,color-mix(in oklab, var(--foreground) 74.12%, transparent),color-mix(in oklab, var(--foreground) 58.04%, transparent));border:1px solid color-mix(in oklab, var(--background) 28.00%, transparent);box-shadow:0 30px 70px color-mix(in oklab, var(--foreground) 54.90%, transparent),inset 0 1px color-mix(in oklab, var(--background) 21.96%, transparent)}
+.auth-card--leaves .auth-title{color:var(--background)}
+.auth-card--leaves .auth-field label{color:color-mix(in oklab, var(--background) 92.16%, transparent)}
+.auth-card--leaves .auth-input-wrap input,[data-theme=dark] .auth-card--leaves .auth-input-wrap input{border-bottom:1.5px solid color-mix(in oklab, var(--background) 55.00%, transparent);color:var(--background)}
+.auth-card--leaves .auth-input-wrap input::placeholder{color:color-mix(in oklab, var(--background) 45.10%, transparent)}
+.auth-card--leaves .auth-input-wrap input:focus{border-bottom:2px solid var(--background);background:color-mix(in oklab, var(--background) 7.84%, transparent)}
+.auth-card--leaves .auth-field-icon{color:var(--background)}
+.auth-card--leaves .auth-field .field-err{color:var(--coral)}
+.auth-card--leaves .auth-remember{color:var(--background)}
+.auth-card--leaves .auth-remember input{accent-color:var(--leaf)}
+.auth-card--leaves .auth-forgot{color:var(--background)}
+.auth-card--leaves .auth-submit{background:var(--leaf);box-shadow:0 12px 26px color-mix(in oklab, var(--foreground) 45.10%, transparent)}
+.auth-card--leaves .auth-submit:hover:not(:disabled){background:var(--leaf)}
+.auth-card--leaves .auth-alt{color:color-mix(in oklab, var(--background) 85.10%, transparent)}
+.auth-card--leaves .auth-alt a{color:var(--background)}
+.auth-card--leaves .error-box{background:color-mix(in oklab, var(--coral) 14.12%, transparent);border:1px solid color-mix(in oklab, var(--coral) 55.00%, transparent);color:var(--background)}
+.auth-card--leaves .success-box{background:color-mix(in oklab, var(--leaf) 14.12%, transparent);border:1px solid color-mix(in oklab, var(--leaf) 50.00%, transparent);color:var(--leaf)}
+.auth-card--leaves .auth-note{color:color-mix(in oklab, var(--background) 74.90%, transparent)}
+.google-btn{background:var(--background);color:var(--foreground);box-shadow:0 10px 24px color-mix(in oklab, var(--foreground) 34.90%, transparent)}
+.google-btn:hover{box-shadow:0 14px 28px color-mix(in oklab, var(--foreground) 40.00%, transparent)}
+.auth-divider{color:color-mix(in oklab, var(--background) 74.90%, transparent)}
+.auth-divider:before,.auth-divider:after{background:color-mix(in oklab, var(--background) 34.90%, transparent)}
+.g-modal-overlay{background:color-mix(in oklab, var(--foreground) 67.84%, transparent)}
+.g-modal{color:var(--background);background:linear-gradient(165deg,color-mix(in oklab, var(--foreground) 94.90%, transparent),color-mix(in oklab, var(--foreground) 92.94%, transparent));border:1px solid color-mix(in oklab, var(--background) 25.00%, transparent);box-shadow:0 30px 70px color-mix(in oklab, var(--foreground) 60.00%, transparent)}
+.g-modal-close{background:color-mix(in oklab, var(--background) 12.16%, transparent);color:var(--background);border:1px solid color-mix(in oklab, var(--background) 25.00%, transparent)}
+.g-modal-close:hover{background:color-mix(in oklab, var(--background) 21.96%, transparent)}
+.g-modal-text{color:color-mix(in oklab, var(--background) 87.84%, transparent)}
+.g-modal-steps{color:color-mix(in oklab, var(--background) 92.16%, transparent)}
+.g-modal code{background:color-mix(in oklab, var(--background) 14.12%, transparent)}
+.g-modal-btn{background:var(--leaf);color:var(--background)}
+.g-modal-btn:hover{background:var(--leaf)}
+body { background: var(--background); color: var(--foreground); }
+.navbar { background: var(--header); }
+.hero-word { color: var(--primary); }
+.hero-headline { color: var(--foreground); }
+.search-go { background: var(--coral); color: var(--coral-foreground); }
+.search-pill, .trusted-card, .floating-card { background: var(--card); color: var(--foreground); }
+.card, .empty-state, .auth-card { background: var(--glass); }
+.footer, .cta { background: var(--primary); color: var(--primary-foreground); }
+.footer h4, .footer a, .footer .logo-word, .footer-bottom a, .social-row a { color: var(--primary-foreground); }
+.footer .logo-mark i { background: var(--primary-foreground); }
+input, select, textarea { background: var(--card); color: var(--foreground); border-color: var(--input); }
+.auth-bg, .auth-screen--leaves .auth-bg { background: var(--background); }
+.auth-card, .auth-card--leaves { background: var(--glass); color: var(--foreground); }
+.auth-card .auth-title, .auth-card label, .auth-card .auth-field-icon, .auth-card .auth-alt, .auth-card .auth-forgot, .auth-card .auth-note { color: var(--foreground); }
+.auth-card .auth-input-wrap input { color: var(--foreground); border-color: var(--input); }
+.auth-submit, .btn-dark { background: var(--primary); color: var(--primary-foreground); }
+.thumb, .blog-thumb, .avatar:not(:has(img)) { background: var(--secondary) !important; color: var(--foreground); }
+.navbar .logo-word { color: var(--foreground); opacity: 1; }
+.navbar button[aria-label="Switch to dark mode"], .navbar button[aria-label="Switch to light mode"] { display: none; }
+[style*="linear-gradient"]:not(img):not(video) { background: var(--secondary) !important; color: var(--foreground); }
+[data-theme=dark] input, [data-theme=dark] select, [data-theme=dark] textarea { background: var(--card); color: var(--foreground); }

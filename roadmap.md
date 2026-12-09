@@ -47,3 +47,8 @@ Validation: Compose configuration passed with test settings; missing settings ar
 - [x] Freelancer profile builder (/profile) and real profiles with search on Find freelancers.
 - [x] Tested: 81 automatic checks pass; a full browser run (visitor pages, post job with tasks, profile, apply with resume, select, tasks through changes to approval, file open, phone widths) passed with no page errors, using stand-in sign-in, storage and database services. Not run against the live EC2 site, Atlas or the real S3 bucket.
 - [ ] Owner: pull and rebuild on EC2 to publish these changes.
+
+## Website-wide reference palette
+- [x] Apply ivory, forest green, sage and coral to native pages, authentication, menus and dialogs.
+- [x] Apply the same palette to every embedded informational page without changing layout or functionality.
+- [x] Verify desktop/mobile pages and navigation; 26 related tests pass. Native signed-out pages, embedded pages, login validation, mobile drawer navigation and saved dark appearance checked. Signed-in records were not retested for this color-only update. Pre-existing embedded /privacy fails to render; /case-studies is not a supported destination.

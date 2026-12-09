@@ -32,7 +32,7 @@ function Index() {
     <div className="relative min-h-screen overflow-hidden bg-hero text-foreground">
       <SiteHeader />
       <main className="relative mx-auto max-w-[1400px] px-6 pb-16 pt-6 lg:px-10">
-        <h1 aria-label="Freelance" className="pointer-events-none select-none text-center font-display text-[12.8vw] font-black leading-[0.85] tracking-tight text-background dark:text-foreground/15 xl:text-[11.4rem]">
+        <h1 aria-label="Freelance" className="pointer-events-none select-none text-center font-display text-[12.8vw] font-black leading-[0.85] tracking-tight text-primary xl:text-[11.4rem]">
           FREELANCE
         </h1>
 
@@ -47,13 +47,13 @@ function Index() {
 
         <div className="relative z-10 mt-6 max-w-[560px]">
           <h2 className="font-display text-5xl font-extrabold leading-[1.1] md:text-6xl">
-            Find Talent.<br />Get Work Done.
+            Find Talent.<br /><span className="text-leaf">Get Work Done.</span>
           </h2>
           <form onSubmit={(e) => { e.preventDefault(); go(); }} className="mt-8 flex items-center gap-2 rounded-full bg-background p-2 pl-6 shadow-lg">
             <Search className="size-6 shrink-0" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for any services..." aria-label="Search for any services" className="min-w-0 flex-1 bg-transparent py-3 text-lg outline-hidden placeholder:text-muted-foreground" />
             <button type="button" aria-label="Voice search" className="grid size-12 shrink-0 place-items-center rounded-full bg-muted"><Mic className="size-5" /></button>
-            <button type="submit" aria-label="Search" className="grid size-14 shrink-0 place-items-center rounded-full bg-foreground text-background"><ArrowRight className="size-6" /></button>
+            <button type="submit" aria-label="Search" className="grid size-14 shrink-0 place-items-center rounded-full bg-coral text-coral-foreground"><ArrowRight className="size-6" /></button>
           </form>
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="mr-1 font-semibold">Popular skills:</span>
