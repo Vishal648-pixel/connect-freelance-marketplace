@@ -1,13 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Briefcase, Building2, Clock, DollarSign, Tag } from "lucide-react";
+import { Briefcase, Building2, Clock, DollarSign, Plus, Tag, Trash2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { postJob } from "@/lib/connect-data.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { AuthShell, LineField, leafButton } from "@/components/auth-shell";
 import { Button } from "@/components/ui/button";
-import { jobFormError } from "@/lib/job-workflow";
+import { jobFormError, taskFormError, tasksFromDrafts, type TaskDraft } from "@/lib/job-workflow";
 import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/post-job")({
@@ -32,6 +32,8 @@ function PostJob() {
   const qc = useQueryClient();
   const saveJob = useServerFn(postJob);
   const [f, setF] = useState({ title: "", company: "", category: "Web development", budget: "", budget_type: "Fixed", duration: "2 weeks", description: "", skills: "" });
+  const [tasks, setTasks] = useState<TaskDraft[]>([]);
+  const setTask = (index: number, key: keyof TaskDraft, value: string) => setTasks(tasks.map((t, i) => (i === index ? { ...t, [key]: value } : t)));
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
@@ -39,7 +41,7 @@ function PostJob() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!user) { setErrorMessage("Please log in to post a job."); return; }
-    const invalid = jobFormError(f);
+    const invalid = jobFormError(f) ?? taskFormError(tasks);
     if (invalid) { setErrorMessage(invalid); return; }
     setErrorMessage(null);
     setBusy(true);
@@ -48,6 +50,7 @@ function PostJob() {
       title: f.title.trim(), company: f.company.trim(), category: f.category,
       budget: Number(f.budget), budget_type: f.budget_type === "Hourly" ? "Hourly" : "Fixed", duration: f.duration.trim(), description: f.description.trim(),
       skills: f.skills.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).slice(0, 6),
+      tasks: tasksFromDrafts(tasks),
     } });
     if (!data?.id) throw new Error("The job wasn't saved. Please try again.");
     await qc.invalidateQueries({ queryKey: ["jobs"] });
@@ -84,6 +87,22 @@ function PostJob() {
             <textarea rows={3} required value={f.description} onChange={set("description")} className={box} />
           </label>
           <LineField label="Skills (comma separated)" icon={<Tag />} value={f.skills} onChange={set("skills")} />
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-medium">Tasks for the freelancer <span className="font-normal text-foreground/70">(optional)</span></legend>
+            <p className="text-xs text-foreground/75">The freelancer you select gets these tasks automatically and delivers them one by one.</p>
+            {tasks.map((task, index) => (
+              <div key={index} className="space-y-2 rounded-lg border border-foreground/30 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold">Task {index + 1}</span>
+                  <button type="button" aria-label={`Remove task ${index + 1}`} onClick={() => setTasks(tasks.filter((_, i) => i !== index))} className="rounded p-1 hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-foreground"><Trash2 className="size-4" /></button>
+                </div>
+                <input aria-label={`Task ${index + 1} name`} placeholder="Task name, e.g. Initial draft" maxLength={120} value={task.title} onChange={(e) => setTask(index, "title", e.target.value)} className={`${box} placeholder:text-foreground/50`} />
+                <input aria-label={`Task ${index + 1} details`} placeholder="Details (optional)" maxLength={500} value={task.description} onChange={(e) => setTask(index, "description", e.target.value)} className={`${box} placeholder:text-foreground/50`} />
+                <input aria-label={`Task ${index + 1} amount in USD`} type="number" min={0.01} step="0.01" placeholder="Amount in USD (optional)" value={task.amount} onChange={(e) => setTask(index, "amount", e.target.value)} className={`${box} placeholder:text-foreground/50`} />
+              </div>
+            ))}
+            {tasks.length < 10 && <Button type="button" variant="outline" onClick={() => setTasks([...tasks, { title: "", description: "", amount: "" }])} className="w-full border-foreground/50 bg-transparent"><Plus />Add a task</Button>}
+          </fieldset>
           {errorMessage && <p role="alert" className="text-sm font-medium text-destructive">{errorMessage}</p>}
           <Button type="submit" disabled={busy} className={`${leafButton} h-auto`}>{busy ? "Posting…" : "Post job"}</Button>
         </form>

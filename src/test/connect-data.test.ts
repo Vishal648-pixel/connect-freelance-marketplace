@@ -131,4 +131,116 @@ describe("CONNECT records in MongoDB", () => {
     expect(await store.resumePathFor(db, client, request)).toBe(`${ana}/s3/cv.pdf`);
     expect(await store.resumePathFor(db, ben, request)).toBeNull();
   });
+
+  it("hands the tasks listed on the job post to the selected freelancer", async () => {
+    const id = (await store.createJob(db, client, { ...job, tasks: [{ title: "Initial draft", description: "First version", amount: 200 }, { title: "Final delivery", description: "", amount: null }] })).id;
+    const request = await applied(id, ana);
+    expect(await store.listMilestones(db, ana)).toHaveLength(0);
+    await store.acceptRequest(db, client, request);
+    const tasks = await store.listMilestones(db, ana);
+    expect(tasks.map((t) => [t.title, t.amount, t.status, t.freelancer_id, t.client_id])).toEqual([
+      ["Initial draft", 200, "pending", ana, client], ["Final delivery", null, "pending", ana, client],
+    ]);
+    expect(await store.listMilestones(db, client)).toHaveLength(2);
+    expect(await store.listMilestones(db, ben)).toHaveLength(0);
+  });
+
+  it("creates one default task when the job post listed none", async () => {
+    const id = await postedJob();
+    await store.acceptRequest(db, client, await applied(id, ana));
+    expect((await store.listMilestones(db, ana)).map((t) => t.title)).toEqual(["Full project delivery"]);
+  });
+
+  async function startedProject() {
+    const id = await postedJob();
+    await store.acceptRequest(db, client, await applied(id, ana));
+    const [task] = await store.listMilestones(db, ana);
+    return { jobId: id, taskId: task!.id };
+  }
+  const status = async (taskId: string) => (await store.listMilestones(db, client)).find((t) => t.id === taskId)!.status;
+
+  it("moves a task through start, hand-in, changes requested, hand-in again and approval", async () => {
+    const { taskId } = await startedProject();
+    await expect(store.submitMilestone(db, ana, { milestoneId: taskId, note: "Done early", link: "" })).rejects.toThrow("Only the selected freelancer can hand in a task they have started.");
+    await store.startMilestone(db, ana, taskId);
+    expect(await status(taskId)).toBe("in_progress");
+    await expect(store.startMilestone(db, ana, taskId)).rejects.toThrow("Only the selected freelancer can start a task that hasn't been started.");
+    await store.submitMilestone(db, ana, { milestoneId: taskId, note: "First version is ready", link: "https://example.com/draft", attachment: { key: `resumes/${ana}/deliverables/a.pdf`, name: "draft.pdf" } });
+    expect(await status(taskId)).toBe("submitted");
+    await store.reviewMilestone(db, client, { milestoneId: taskId, decision: "revise", feedback: "Please fix the header" });
+    expect(await status(taskId)).toBe("needs_revision");
+    await store.submitMilestone(db, ana, { milestoneId: taskId, note: "Header fixed", link: "" });
+    const [task] = await store.listMilestones(db, client);
+    expect(task).toMatchObject({ status: "submitted", submission_note: "Header fixed", submission_link: null, attachment_name: "draft.pdf", feedback: "Please fix the header" });
+    expect(task).not.toHaveProperty("attachment_key");
+    await store.reviewMilestone(db, client, { milestoneId: taskId, decision: "approve", feedback: "" });
+    expect(await status(taskId)).toBe("approved");
+    await expect(store.reviewMilestone(db, client, { milestoneId: taskId, decision: "revise", feedback: "One more thing" })).rejects.toThrow("Only the client can review a task that has been handed in.");
+  });
+
+  it("only lets the selected freelancer work on a task and only the client review it", async () => {
+    const { taskId } = await startedProject();
+    await expect(store.startMilestone(db, ben, taskId)).rejects.toThrow("Only the selected freelancer can start");
+    await expect(store.startMilestone(db, client, taskId)).rejects.toThrow("Only the selected freelancer can start");
+    await store.startMilestone(db, ana, taskId);
+    await expect(store.assertCanSubmit(db, ben, taskId)).rejects.toThrow("Only the selected freelancer can hand in");
+    await store.submitMilestone(db, ana, { milestoneId: taskId, note: "All done", link: "" });
+    await expect(store.reviewMilestone(db, ana, { milestoneId: taskId, decision: "approve", feedback: "" })).rejects.toThrow("Only the client can review");
+    await expect(store.reviewMilestone(db, ben, { milestoneId: taskId, decision: "approve", feedback: "" })).rejects.toThrow("Only the client can review");
+  });
+
+  it("requires a note on hand-in, feedback when asking for changes, and a web link", async () => {
+    const { taskId } = await startedProject();
+    await store.startMilestone(db, ana, taskId);
+    await expect(store.submitMilestone(db, ana, { milestoneId: taskId, note: "ok", link: "" })).rejects.toThrow("Describe what you delivered in at least 5 characters.");
+    await expect(store.submitMilestone(db, ana, { milestoneId: taskId, note: "All done", link: "javascript:alert(1)" })).rejects.toThrow("Enter a full web link starting with https://");
+    await store.submitMilestone(db, ana, { milestoneId: taskId, note: "All done", link: "" });
+    await expect(store.reviewMilestone(db, client, { milestoneId: taskId, decision: "revise", feedback: " " })).rejects.toThrow("Tell the freelancer what to change in at least 5 characters.");
+  });
+
+  it("gives a handed-in file only to the client and the freelancer of that project", async () => {
+    const { taskId } = await startedProject();
+    await store.startMilestone(db, ana, taskId);
+    const key = `resumes/${ana}/deliverables/a.zip`;
+    await store.submitMilestone(db, ana, { milestoneId: taskId, note: "Files attached", link: "", attachment: { key, name: "work.zip" } });
+    expect(await store.deliverableKeyFor(db, ana, taskId)).toBe(key);
+    expect(await store.deliverableKeyFor(db, client, taskId)).toBe(key);
+    expect(await store.deliverableKeyFor(db, ben, taskId)).toBeNull();
+  });
+
+  it("only lets the owning client add tasks, once a freelancer is selected, up to 20 per project", async () => {
+    const open = await postedJob();
+    const extra = { title: "Revision", description: "", amount: 50 };
+    await expect(store.addMilestone(db, client, { jobId: open, ...extra })).rejects.toThrow("Only the client can add tasks, after selecting a freelancer.");
+    const { jobId } = await startedProject();
+    await expect(store.addMilestone(db, ana, { jobId, ...extra })).rejects.toThrow("Only the client can add tasks, after selecting a freelancer.");
+    for (let i = 0; i < 19; i++) await store.addMilestone(db, client, { jobId, ...extra });
+    const tasks = (await store.listMilestones(db, ana)).filter((t) => t.job_id === jobId);
+    expect(tasks).toHaveLength(20);
+    expect(tasks.map((t) => t.position)).toEqual([...Array(20).keys()]);
+    await expect(store.addMilestone(db, client, { jobId, ...extra })).rejects.toThrow("A project can have up to 20 tasks.");
+  });
+
+  it("removes a project's tasks when the client deletes the job", async () => {
+    const { jobId } = await startedProject();
+    await store.deleteJob(db, client, jobId);
+    expect(await store.listMilestones(db, ana)).toHaveLength(0);
+  });
+
+  const profile = { headline: "React developer", bio: "I build fast marketing sites and dashboards.", hourly_rate: 40, experience_years: 3, location: "Pune", skills: ["React", "react", " Node "], portfolio: [{ title: "Shop site", description: "", link: "https://example.com/shop" }] };
+
+  it("only lets freelancer accounts publish a profile, and each person only their own", async () => {
+    await store.chooseAccountType(db, client, "employee");
+    await expect(store.saveProfile(db, { id: client, name: "Client", signupChoice: undefined }, profile)).rejects.toThrow("Only freelancer accounts can have a profile.");
+    const saved = await store.saveProfile(db, { id: ana, name: "Ana", signupChoice: "freelancer" }, profile);
+    expect(saved).toMatchObject({ user_id: ana, name: "Ana", hourly_rate: 40, skills: ["react", "node"] });
+    await store.saveProfile(db, { id: ana, name: "Ana", signupChoice: "freelancer" }, { ...profile, hourly_rate: 55 });
+    const all = await store.listProfiles(db);
+    expect(all.map((p) => [p.user_id, p.hourly_rate])).toEqual([[ana, 55]]);
+    expect(await store.getProfile(db, ben)).toBeNull();
+  });
+
+  it("refuses portfolio links that are not web links", async () => {
+    await expect(store.saveProfile(db, { id: ana, name: "Ana", signupChoice: "freelancer" }, { ...profile, portfolio: [{ title: "Bad", description: "", link: "javascript:alert(1)" }] })).rejects.toThrow("Enter a full web link starting with https://");
+  });
 });

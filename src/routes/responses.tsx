@@ -42,8 +42,8 @@ function Responses() {
       return action;
     },
     onSuccess: async (action) => {
-      await Promise.all([qc.invalidateQueries({ queryKey: ["jobs"] }), qc.invalidateQueries({ queryKey: ["job_requests"] })]);
-      toast.success(action === "select" ? "Freelancer selected — work is now in progress." : "Application rejected.");
+      await Promise.all([qc.invalidateQueries({ queryKey: ["jobs"] }), qc.invalidateQueries({ queryKey: ["job_requests"] }), qc.invalidateQueries({ queryKey: ["milestones"] })]);
+      toast.success(action === "select" ? "Freelancer selected — their tasks are ready in Active projects." : "Application rejected.");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -84,7 +84,7 @@ function Responses() {
               {r.message && <p className="mt-4 whitespace-pre-wrap break-words text-sm">{r.message}</p>}
               <div className="mt-5 border-t border-border pt-4">{r.resume_path ? <Button variant="outline" disabled={resumeBusy === r.id} onClick={() => openResume(r.id)}><Download />{resumeBusy === r.id ? "Opening…" : "View resume"}</Button> : <p className="text-sm text-muted-foreground">No resume attached to this earlier application.</p>}{r.resume_name && <p className="mt-2 break-all text-xs text-muted-foreground">{r.resume_name}</p>}</div>
               {actionable && <div className="mt-5 flex flex-wrap gap-2"><Button disabled={review.isPending} onClick={() => review.mutate({ id: r.id, action: "select" })}><Check />Select & start</Button><Button variant="outline" disabled={review.isPending} onClick={() => review.mutate({ id: r.id, action: "reject" })}><X />Reject</Button></div>}
-              {r.status === "accepted" && <p className="mt-4 text-sm font-semibold">Work in progress</p>}
+              {r.status === "accepted" && <p className="mt-4 flex flex-wrap items-center gap-3 text-sm font-semibold">Work in progress <Link to="/active-projects" className="underline underline-offset-2">Track tasks</Link></p>}
             </article>;
           })}
         </div>}

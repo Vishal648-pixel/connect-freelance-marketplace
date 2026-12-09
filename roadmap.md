@@ -40,3 +40,10 @@
 - [x] Validate deployment configuration and record validation limits.
 
 Validation: Compose configuration passed with test settings; missing settings are rejected. Private Java binding, service-specific secrets, private schema, persistent resume volume, and ignored runtime settings were checked. All 14 existing rate-limit/resume-path tests passed. Docker images were not built or run here because no Docker engine is available; build and runtime checks remain part of the EC2 deployment steps.
+## Tasks, delivery tracker and freelancer profiles
+- [x] Post a job: optional task list that is handed to the freelancer when the client selects them (one default task if none listed).
+- [x] Active projects: task tracker for both sides (start, hand in, approve, request changes, add task).
+- [x] Hand-in accepts a note, a link and an uploaded file stored in the existing S3 bucket (owner chose file uploads).
+- [x] Freelancer profile builder (/profile) and real profiles with search on Find freelancers.
+- [x] Tested: 81 automatic checks pass; a full browser run (visitor pages, post job with tasks, profile, apply with resume, select, tasks through changes to approval, file open, phone widths) passed with no page errors, using stand-in sign-in, storage and database services. Not run against the live EC2 site, Atlas or the real S3 bucket.
+- [ ] Owner: pull and rebuild on EC2 to publish these changes.
