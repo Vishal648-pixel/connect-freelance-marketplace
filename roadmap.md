@@ -49,6 +49,7 @@ Validation: Compose configuration passed with test settings; missing settings ar
 - [ ] Owner: pull and rebuild on EC2 to publish these changes.
 
 ## Website-wide reference palette
+- [x] Match the supplied homepage composition: constrained header, oversized wordmark, coral underline, skill pills, sage/coral shapes, photo and floating profile; checked 320/375/1190/1365px, search and mobile navigation, and 16 account-menu tests.
 - [x] Apply ivory, forest green, sage and coral to native pages, authentication, menus and dialogs.
 - [x] Apply the same palette to every embedded informational page without changing layout or functionality.
 - [x] Verify desktop/mobile pages and navigation; 26 related tests pass. Native signed-out pages, embedded pages, login validation, mobile drawer navigation and saved dark appearance checked. Signed-in records were not retested for this color-only update. Pre-existing embedded /privacy fails to render; /case-studies is not a supported destination.

@@ -48,3 +48,4 @@ use the editor.
 - Task state changes are single conditional MongoDB updates (actor id and current status in the filter); why: two people or two clicks can never both move the same task.
 
 - Keep native and embedded pages on the shared semantic palette in `public/connect-palette.css`, imported by `src/styles.css`; use `public/connect-legacy-theme.css` for prebuilt-page overrides without editing compiled assets; why: iframe pages do not inherit the parent stylesheet.
+- Keep screenshot-specific homepage composition in scoped `home-*` styles with fixed desktop sizing and separate phone breakpoints; why: matching the reference must not resize inner-page content or clip the wordmark on phones.

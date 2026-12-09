@@ -41,13 +41,13 @@ export function SiteHeader() {
 
   return (
     <header className="relative z-20 w-full bg-header text-header-foreground">
-      <div className="mx-auto grid min-h-[72px] max-w-[1440px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:min-h-[76px] lg:grid-cols-[minmax(0,0.45fr)_auto_minmax(0,1fr)] lg:gap-6">
+      <div className="mx-auto grid min-h-[72px] max-w-[1128px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:min-h-[64px] lg:grid-cols-[minmax(0,0.8fr)_auto_minmax(0,1fr)] lg:gap-6">
       <Link to="/" aria-label="CONNECT home" className="min-w-0 justify-self-start text-header-brand"><Logo /></Link>
-      <nav aria-label="Main navigation" className="hidden items-center gap-6 whitespace-nowrap text-base font-bold lg:flex xl:gap-8 xl:text-lg">
+      <nav aria-label="Main navigation" className="hidden items-center gap-6 whitespace-nowrap text-sm font-bold lg:flex">
         {marketplaceLinks.map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>)}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-auto gap-1 p-0 text-base font-bold hover:bg-transparent hover:text-header-foreground hover:opacity-70 xl:text-lg">About <ChevronDown className="size-3" /></Button>
+            <Button variant="ghost" className="h-auto gap-1 p-0 text-sm font-bold hover:bg-transparent hover:text-header-foreground hover:opacity-70">About <ChevronDown className="size-3" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="min-w-48">
             {aboutLinks.map((link) => <DropdownMenuItem key={link.p} asChild><Link to="/explore" search={{ p: link.p }}>{link.label}</Link></DropdownMenuItem>)}

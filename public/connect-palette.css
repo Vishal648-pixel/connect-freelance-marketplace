@@ -4,6 +4,7 @@
   --background: oklch(0.98 0.012 85);
   --foreground: oklch(0.30 0.058 174);
   --hero: var(--background);
+  --hero-sage: oklch(0.65 0.055 155);
   --header: var(--background);
   --header-foreground: var(--foreground);
   --header-brand: var(--foreground);

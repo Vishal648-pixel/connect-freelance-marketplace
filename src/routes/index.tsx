@@ -30,9 +30,10 @@ function Index() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-hero text-foreground">
+      <div className="home-decoration" aria-hidden="true"><i className="home-shape home-shape-left" /><i className="home-shape home-shape-top" /><i className="home-shape home-shape-right" /><i className="home-shape home-shape-bottom" /><i className="home-shape home-shape-coral" /><i className="home-dots home-dots-left" /><i className="home-dots home-dots-right" /></div>
       <SiteHeader />
-      <main className="relative mx-auto max-w-[1400px] px-6 pb-16 pt-6 lg:px-10">
-        <h1 aria-label="Freelance" className="pointer-events-none select-none text-center font-display text-[12.8vw] font-black leading-[0.85] tracking-tight text-primary xl:text-[11.4rem]">
+      <main className="home-reference relative mx-auto px-6">
+        <h1 aria-label="Freelance" className="home-word pointer-events-none select-none text-center font-display font-black text-primary">
           FREELANCE
         </h1>
 
@@ -42,65 +43,67 @@ function Index() {
           fetchPriority="high"
           width={1111}
           height={813}
-          className="pointer-events-none absolute right-[4%] top-[17%] hidden w-[50%] max-w-[760px] lg:block"
+          className="home-photo pointer-events-none absolute hidden lg:block"
         />
 
-        <div className="relative z-10 mt-6 max-w-[560px]">
-          <h2 className="font-display text-5xl font-extrabold leading-[1.1] md:text-6xl">
-            Find Talent.<br /><span className="text-leaf">Get Work Done.</span>
+        <div className="home-copy relative z-10">
+          <h2 className="home-headline font-display font-extrabold">
+            Find Talent.<br />Get <span className="text-leaf">Work Done.</span>
           </h2>
-          <form onSubmit={(e) => { e.preventDefault(); go(); }} className="mt-8 flex items-center gap-2 rounded-full bg-background p-2 pl-6 shadow-lg">
-            <Search className="size-6 shrink-0" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for any services..." aria-label="Search for any services" className="min-w-0 flex-1 bg-transparent py-3 text-lg outline-hidden placeholder:text-muted-foreground" />
-            <button type="button" aria-label="Voice search" className="grid size-12 shrink-0 place-items-center rounded-full bg-muted"><Mic className="size-5" /></button>
-            <button type="submit" aria-label="Search" className="grid size-14 shrink-0 place-items-center rounded-full bg-coral text-coral-foreground"><ArrowRight className="size-6" /></button>
+          <svg className="home-underline" viewBox="0 0 360 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15 Q70 5 108 10 M120 15 Q225 -1 356 11 M92 18 Q170 3 301 6" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg>
+          <form onSubmit={(e) => { e.preventDefault(); go(); }} className="home-search flex items-center gap-2 rounded-full border bg-card shadow-lg">
+            <Search className="size-5 shrink-0" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for any services..." aria-label="Search for any services" className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-hidden placeholder:text-foreground" />
+            <Button type="button" variant="ghost" size="icon" aria-label="Voice search" className="size-10 shrink-0 rounded-full bg-background"><Mic className="size-4" /></Button>
+            <Button type="submit" size="icon" aria-label="Search" className="size-12 shrink-0 rounded-full bg-coral text-primary-foreground hover:bg-coral/90"><ArrowRight className="size-6" /></Button>
           </form>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="mr-1 font-semibold">Popular skills:</span>
+          <div className="mt-4 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="mr-1 text-sm font-semibold">Popular skills:</span>
             {skills.map((s) => (
-              <button key={s} onClick={go} className="rounded-full bg-background/60 px-4 py-2 text-sm hover:bg-background">{s}</button>
+              <Button key={s} variant="outline" onClick={go} className="h-8 rounded-full bg-card px-3 text-xs font-medium shadow-sm">{s}</Button>
             ))}
           </div>
-          <p className="mt-8 text-xl leading-relaxed text-foreground/80">
+          <p className="mt-4 text-base leading-6 text-foreground">
             A freelance service web portal connects businesses with freelancers, facilitating project collaboration and hiring.
           </p>
-          <div className="mt-8 rounded-3xl bg-glass p-7 shadow-xl backdrop-blur">
+          <div className="mt-5 rounded-3xl border bg-glass p-5 shadow-xl backdrop-blur">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-2xl font-bold">Trusted Freelancers</h3>
-              <span className="text-2xl tracking-widest text-star" aria-label="5 stars">★★★★★</span>
+              <h3 className="font-display text-lg font-bold">Trusted Freelancers</h3>
+              <span className="text-xl text-star" aria-label="5 stars">★★★★★</span>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-6">
               <div className="flex">
                 {avatars.map((a, i) => (
-                  <img key={a} src={`/images/avatars/${a}.jpg`} alt="" className="size-16 rounded-full border-2 border-background object-cover" style={{ marginLeft: i ? -14 : 0 }} />
+                  <img key={a} src={`/images/avatars/${a}.jpg`} alt="" className={`size-12 rounded-full border-2 border-background object-cover ${i ? "-ml-3" : ""}`} />
                 ))}
               </div>
               <div>
-                <div className="font-display text-4xl font-extrabold">200+</div>
-                <div className="text-foreground/70">Satisfied Customers</div>
+                <div className="font-display text-3xl font-extrabold">200+</div>
+                <div>Happy Clients</div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="absolute left-[50%] top-[36%] z-10 hidden size-44 place-items-center rounded-full bg-background/90 shadow-xl lg:grid">
+        <div className="home-badge absolute z-10 hidden place-items-center rounded-full border bg-card shadow-md lg:grid">
           <svg viewBox="0 0 200 200" className="absolute inset-0 animate-[spin_18s_linear_infinite] motion-reduce:animate-none" aria-hidden>
             <defs><path id="circ" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0" /></defs>
-            <text className="fill-foreground/70 font-display text-[17px] font-bold tracking-[4px]"><textPath href="#circ">DISCOVER · CONNECT · GROW · YOUR JOURNEY ·</textPath></text>
+            <text className="fill-foreground font-display text-[17px] font-bold tracking-[4px]"><textPath href="#circ">YOUR DISCOVER · CONNECT · GROW ·</textPath></text>
           </svg>
-          <span className="grid size-20 grid-cols-3 place-content-center gap-1 rounded-full bg-foreground/80 p-4" aria-hidden>
-            {Array.from({ length: 9 }).map((_, i) => <span key={i} className="size-2.5 rounded-full bg-background" />)}
+          <span className="grid size-16 grid-cols-3 place-content-center gap-1 rounded-full bg-primary p-4" aria-hidden>
+            {Array.from({ length: 9 }).map((_, i) => <span key={i} className="size-2 rounded-full bg-background" />)}
           </span>
         </div>
 
-        <div className="absolute bottom-16 right-10 z-10 hidden w-[400px] rounded-3xl bg-glass p-7 shadow-xl backdrop-blur lg:block">
+        <div className="home-david absolute z-10 hidden rounded-3xl border bg-glass p-6 shadow-xl backdrop-blur lg:block">
           <div className="flex items-center gap-4 border-b border-foreground/10 pb-5">
-            <img src="/images/avatars/david.jpg" alt="David" className="size-16 rounded-full object-cover" />
-            <div><div className="text-xl font-medium">@david</div><div className="text-lg text-foreground/70">UI/UX Designer</div></div>
+            <img src="/images/avatars/david.jpg" alt="David" className="size-12 rounded-full object-cover" />
+            <div><div className="text-base font-bold">@david</div><div className="text-sm">UI/UX Designer</div></div>
           </div>
-          <div className="mt-5 flex items-center gap-4 text-lg"><span className="grid size-11 place-items-center rounded-full bg-foreground/70 text-background"><ClipboardCheck className="size-5" /></span><b>80+</b> projects completed</div>
-          <div className="mt-4 flex items-center gap-4 text-lg"><span className="grid size-11 place-items-center rounded-full bg-foreground/70 text-background"><DollarSign className="size-5" /></span><b>$30</b> per hour</div>
+          <div className="mt-4 flex items-center gap-3 text-sm"><span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground"><ClipboardCheck className="size-4" /></span><b>80+</b> projects completed</div>
+          <div className="mt-3 flex items-center gap-3 text-sm"><span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground"><DollarSign className="size-4" /></span><b>$30</b> per hour</div>
         </div>
+        <div className="home-spark" aria-hidden="true"><i /><i /><i /></div>
       </main>
       <HomeSections />
     </div>
