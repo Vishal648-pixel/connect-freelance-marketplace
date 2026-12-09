@@ -49,6 +49,7 @@ Validation: Compose configuration passed with test settings; missing settings ar
 - [ ] Owner: pull and rebuild on EC2 to publish these changes.
 
 ## Website-wide reference palette
+- [x] Expand the homepage and shared header for wide desktops; verified 1920/1440/1280/1190/1024/375px with no overflow or page errors, working search and phone navigation, and 16 passing account-menu tests. Phone sizing unchanged.
 - [x] Match the supplied homepage composition: constrained header, oversized wordmark, coral underline, skill pills, sage/coral shapes, photo and floating profile; checked 320/375/1190/1365px, search and mobile navigation, and 16 account-menu tests.
 - [x] Apply ivory, forest green, sage and coral to native pages, authentication, menus and dialogs.
 - [x] Apply the same palette to every embedded informational page without changing layout or functionality.

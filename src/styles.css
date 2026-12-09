@@ -141,6 +141,28 @@
   .home-photo { width: 525px; right: 0; }
   .home-copy { width: 420px; }
 }
+@media (min-width: 1200px) {
+  .site-header-inner { max-width: 1448px; padding-inline: 48px; }
+  .home-reference { max-width: 1400px; width: calc(100% - 64px); }
+  .home-photo { width: 610px; right: 5px; }
+  .home-badge { left: auto; right: 490px; }
+  .home-david { right: 24px; top: 460px; }
+}
+@media (min-width: 1440px) {
+  .home-reference { min-height: 740px; }
+  .home-word { font-size: 180px; }
+  .home-copy { width: 520px; margin-top: 12px; }
+  .home-headline { font-size: 56px; }
+  .home-underline { width: 420px; }
+  .home-search { height: 68px; margin-top: 18px; }
+  .home-photo { width: 690px; right: 10px; top: 150px; }
+  .home-badge { width: 154px; height: 154px; right: 570px; top: 305px; }
+  .home-david { width: 340px; right: 40px; top: 510px; }
+  .home-spark { top: 210px; right: 85px; }
+  .home-decoration { height: 860px; }
+  .home-shape-right { top: 285px; }
+  .home-dots-right { top: 435px; }
+}
 @media (max-width: 1023px) {
   .home-reference { max-width: 760px; min-height: auto; padding-top: 24px; }
   .home-word { font-size: 92px; }

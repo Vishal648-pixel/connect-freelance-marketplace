@@ -41,7 +41,7 @@ export function SiteHeader() {
 
   return (
     <header className="relative z-20 w-full bg-header text-header-foreground">
-      <div className="mx-auto grid min-h-[72px] max-w-[1128px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:min-h-[64px] lg:grid-cols-[minmax(0,0.8fr)_auto_minmax(0,1fr)] lg:gap-6">
+      <div className="site-header-inner mx-auto grid min-h-[72px] max-w-[1128px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:min-h-[64px] lg:grid-cols-[minmax(0,0.8fr)_auto_minmax(0,1fr)] lg:gap-6">
       <Link to="/" aria-label="CONNECT home" className="min-w-0 justify-self-start text-header-brand"><Logo /></Link>
       <nav aria-label="Main navigation" className="hidden items-center gap-6 whitespace-nowrap text-sm font-bold lg:flex">
         {marketplaceLinks.map((link) => <Link key={link.to} to={link.to} className="hover:opacity-70" activeProps={{ className: "font-bold underline underline-offset-4" }}>{link.label}</Link>)}
